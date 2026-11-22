@@ -1,0 +1,788 @@
+<title>Ala Loa Labs</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Space+Grotesk:wght@300;400;500&family=Share+Tech+Mono&display=swap">
+<style>
+:root{
+  --bg:#0C1C1E;--bg2:#122427;--bg3:#18303A;
+  --fg:#FFFFFF;--fg2:rgba(255,255,255,.78);--fg3:rgba(255,255,255,.55);
+  --verde:#ABD3CC;--verde-p:#2C6A62;--verde-d:#3B9080;
+  --salmon:#E57477;--salmon-p:#B3424A;
+  --tinta:#16282A;
+  --good:#3B8F60;--reg:#8F7A30;--bad:#8F3B3D;
+  --line:rgba(171,211,204,.12);
+  --gv:0 0 18px rgba(171,211,204,.45),0 0 50px rgba(171,211,204,.18);
+  --gs:0 0 18px rgba(229,116,119,.55),0 0 40px rgba(229,116,119,.22);
+  --fd:"Orbitron",sans-serif;--fb:"Space Grotesk",system-ui,sans-serif;--fm:"Share Tech Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font-family:var(--fb);font-size:17px;line-height:1.65;overflow-x:hidden;cursor:none}
+img{max-width:100%}
+
+/* Cursor */
+.cdot{position:fixed;width:7px;height:7px;background:var(--verde);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);box-shadow:0 0 8px var(--verde);transition:width .15s,height .15s,background .15s,box-shadow .15s;opacity:0}
+.cring{position:fixed;width:38px;height:38px;border:1px solid rgba(171,211,204,.55);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .3s,height .3s,border-color .3s;opacity:0}
+.cdot.hov{width:11px;height:11px;background:var(--salmon);box-shadow:var(--gs)}
+.cring.hov{width:52px;height:52px;border-color:rgba(229,116,119,.7)}
+.spot{position:fixed;width:540px;height:540px;border-radius:50%;background:radial-gradient(circle,rgba(171,211,204,.04) 0%,transparent 70%);pointer-events:none;z-index:0;transform:translate(-50%,-50%)}
+
+/* Backgrounds */
+#bgCv{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.bgrid{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:52px 52px;animation:bgMove 28s linear infinite}
+@keyframes bgMove{from{background-position:0 0,0 0}to{background-position:52px 52px,52px 52px}}
+.scanl{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.03) 3px,rgba(0,0,0,.03) 4px)}
+
+/* Typography */
+h1{font-family:var(--fd);font-size:clamp(2rem,5vw,3.6rem);font-weight:700;line-height:1.08;letter-spacing:.08em;text-wrap:balance;text-shadow:0 0 28px rgba(171,211,204,.35)}
+h2{font-family:var(--fd);font-size:clamp(1.3rem,3vw,2rem);font-weight:500;letter-spacing:.1em;text-wrap:balance;text-shadow:0 0 20px rgba(171,211,204,.2)}
+h3{font-family:var(--fd);font-size:.82rem;letter-spacing:.14em}
+p{max-width:62ch}
+a{color:inherit;text-decoration:none}
+.ey{font-family:var(--fm);font-size:.64rem;letter-spacing:.22em;text-transform:uppercase;color:var(--verde)}
+.gtext{background:linear-gradient(130deg,#fff 0%,#ABD3CC 42%,#E57477 100%);background-size:200% 200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:gsh 5s ease-in-out infinite}
+@keyframes gsh{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+/* Nav */
+nav{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:.9rem max(28px,env(safe-area-inset-right,0px)) .9rem max(28px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:rgba(12,28,30,.92);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:rgba(12,28,30,.92);z-index:101}
+.nlog{font-family:var(--fd);font-size:.74rem;letter-spacing:.3em;color:var(--verde);text-shadow:var(--gv);position:relative;display:inline-block}
+.nlog::after{content:"ALA LOA LABS";position:absolute;left:0;top:0;color:var(--salmon);clip-path:inset(0 100% 0 0);opacity:.7;text-shadow:var(--gs);letter-spacing:.3em;font-family:var(--fd);font-size:.74rem}
+.nlog:hover::after{animation:glitch .4s steps(2,end);clip-path:none}
+@keyframes glitch{0%,100%{clip-path:inset(0 100% 0 0);transform:none}20%{clip-path:inset(30% 0 55% 0);transform:translate(-2px,0)}40%{clip-path:inset(70% 0 10% 0);transform:translate(2px,0)}60%{clip-path:inset(10% 0 70% 0);transform:translate(-1px,0)}80%{clip-path:inset(0 0 90% 0);transform:none}}
+.nlks{display:flex;gap:2.4rem;align-items:center}
+.nlk{font-family:var(--fm);font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--fg3);transition:color .2s}
+.nlk:hover{color:var(--verde)}
+.bnav{font-family:var(--fm);font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;padding:.45rem 1.2rem;border:1px solid var(--verde);color:var(--verde);border-radius:2px;cursor:none;background:transparent;transition:background .2s,box-shadow .2s}
+.bnav:hover{background:rgba(171,211,204,.09);box-shadow:var(--gv)}
+
+/* Hero parallax */
+.hero{position:relative;z-index:1;display:grid;grid-template-columns:5fr 7fr;align-items:center;gap:3rem;min-height:100svh;padding:calc(env(safe-area-inset-top,0px) + 90px) max(52px,env(safe-area-inset-right,0px)) 5rem max(52px,env(safe-area-inset-left,0px));overflow:hidden;perspective:1200px}
+.htxt{display:grid;gap:1.8rem;will-change:transform}
+.htxt p{color:var(--fg2);font-size:1.05rem;line-height:1.72}
+.hcwrap{position:relative;display:flex;flex-direction:column;gap:.6rem;will-change:transform}
+.hctas{display:flex;gap:1rem;flex-wrap:wrap}
+.bpri{font-family:var(--fm);font-size:.73rem;letter-spacing:.15em;text-transform:uppercase;padding:.82rem 1.8rem;background:var(--salmon);color:var(--bg);border:none;border-radius:2px;cursor:none;font-weight:500;transition:background .2s,box-shadow .2s}
+.bpri:hover{background:var(--salmon-p);box-shadow:var(--gs)}
+.bout{font-family:var(--fm);font-size:.73rem;letter-spacing:.15em;text-transform:uppercase;padding:.82rem 1.8rem;background:transparent;color:var(--verde);border:1px solid rgba(171,211,204,.35);border-radius:2px;cursor:none;transition:border-color .2s,box-shadow .2s;display:inline-block}
+.bout:hover{border-color:var(--verde);box-shadow:var(--gv)}
+.sstat{display:flex;align-items:center;gap:.6rem;font-family:var(--fm);font-size:.63rem;letter-spacing:.16em;color:var(--verde)}
+.pdot{width:7px;height:7px;border-radius:50%;background:var(--verde);box-shadow:0 0 8px var(--verde);animation:pdot 2s ease-in-out infinite;flex-shrink:0}
+@keyframes pdot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.55)}}
+.cvborder{position:relative;border-radius:3px;overflow:hidden}
+.cvborder::after{content:"";position:absolute;inset:0;border:1px solid rgba(171,211,204,.2);border-radius:3px;z-index:2;pointer-events:none;box-shadow:inset 0 0 50px rgba(171,211,204,.04)}
+.cvcorners{position:absolute;inset:0;z-index:3;pointer-events:none}
+.cvcorners::before,.cvcorners::after{content:"";position:absolute;width:14px;height:14px;border-style:solid;border-color:var(--verde)}
+.cvcorners::before{top:0;left:0;border-width:2px 0 0 2px;box-shadow:-1px -1px 10px rgba(171,211,204,.35)}
+.cvcorners::after{bottom:0;right:0;border-width:0 2px 2px 0;box-shadow:1px 1px 10px rgba(171,211,204,.35)}
+#hcv{display:block;width:100%;aspect-ratio:16/9;background:var(--bg2)}
+.cvmeta{font-family:var(--fm);font-size:.58rem;letter-spacing:.12em;color:rgba(171,211,204,.35);display:flex;justify-content:space-between}
+
+/* Stats strip */
+.strip{position:relative;z-index:1;background:var(--verde);padding:2.6rem max(52px,env(safe-area-inset-right,0px)) 2.6rem max(52px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1.5rem}
+.stn{font-family:var(--fd);font-size:2.1rem;font-variant-numeric:tabular-nums;color:var(--tinta);line-height:1}
+.stl{font-family:var(--fm);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--verde-p);margin-top:.4rem}
+.stat{text-align:center}
+
+/* Sections */
+section{position:relative;z-index:1;padding:5.5rem max(52px,env(safe-area-inset-right,0px)) 5.5rem max(52px,env(safe-area-inset-left,0px))}
+.shead{display:grid;gap:1rem;margin-bottom:3.5rem;max-width:600px}
+.shead p{color:var(--fg2)}
+.band{background:var(--bg2)}
+
+/* Detection section */
+.detect-layout{display:grid;grid-template-columns:7fr 5fr;gap:2rem;align-items:start}
+.detect-pane{display:grid;gap:.6rem}
+.pane-label{font-family:var(--fm);font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--verde);display:flex;align-items:center;gap:.6rem}
+.detect-cv-wrap{position:relative;border-radius:3px;overflow:hidden;border:1px solid rgba(171,211,204,.18);box-shadow:0 0 40px rgba(171,211,204,.04)}
+.detect-cv-wrap::before,.detect-cv-wrap::after{content:"";position:absolute;width:12px;height:12px;border-style:solid;border-color:var(--verde);z-index:2;pointer-events:none}
+.detect-cv-wrap::before{top:0;left:0;border-width:2px 0 0 2px}
+.detect-cv-wrap::after{bottom:0;right:0;border-width:0 2px 2px 0}
+#dCv{display:block;width:100%;aspect-ratio:16/9;background:#050D0F}
+.detect-ft{font-family:var(--fm);font-size:.58rem;letter-spacing:.1em;color:var(--fg3);display:flex;justify-content:space-between;padding-top:.3rem}
+.log-pane{display:grid;grid-template-rows:auto 1fr;gap:.6rem}
+.log-hd{font-family:var(--fm);font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--fg3);border-bottom:1px solid var(--line);padding-bottom:.5rem}
+.log-list{max-height:360px;overflow-y:auto;display:grid;gap:.5rem;align-content:start}
+.log-entry{border:1px solid var(--line);border-radius:2px;padding:.6rem .8rem;display:flex;gap:.7rem;align-items:center;background:rgba(255,255,255,.018);animation:logIn .3s ease}
+@keyframes logIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+.log-arc-col{display:flex;flex-direction:column;align-items:center;gap:2px;flex-shrink:0}
+.log-text-col{display:grid;gap:.22rem;min-width:0}
+.log-typ{font-family:var(--fm);font-size:.6rem;letter-spacing:.12em}
+.log-loc{font-family:var(--fm);font-size:.6rem;letter-spacing:.06em;color:var(--fg2)}
+.log-pct{font-family:var(--fm);font-size:.52rem;letter-spacing:.08em;text-align:center}
+
+/* Digital twin */
+.twin-wrap{display:grid;gap:1.5rem}
+.twin-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.rtabs{display:flex;gap:.4rem}
+.rtab{font-family:var(--fm);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;padding:.38rem 1rem;border:1px solid rgba(171,211,204,.18);background:transparent;color:var(--fg3);cursor:none;border-radius:1px;transition:all .2s}
+.rtab.on{border-color:var(--verde);color:var(--verde);background:rgba(171,211,204,.07)}
+.twin-stats{font-family:var(--fm);font-size:.62rem;letter-spacing:.08em;color:var(--fg3);display:flex;gap:1.5rem;flex-wrap:wrap}
+.twin-cv-wrap{position:relative;border:1px solid rgba(171,211,204,.14);border-radius:3px;overflow:hidden}
+#tCv{display:block;width:100%;background:var(--bg2)}
+.twin-leg{display:flex;gap:1.4rem;flex-wrap:wrap}
+.lgi{font-family:var(--fm);font-size:.62rem;letter-spacing:.08em;color:var(--fg3);display:flex;align-items:center;gap:.35rem}
+.lgi-dot{width:10px;height:3px;border-radius:1px;flex-shrink:0}
+
+/* Features */
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:rgba(171,211,204,.07);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.fc{background:var(--bg2);padding:2rem;display:grid;gap:.9rem;align-content:start;position:relative;overflow:hidden;transition:background .3s;transform-style:preserve-3d}
+.fc::after{content:"";position:absolute;left:0;top:0;width:3px;height:100%;background:linear-gradient(to bottom,var(--verde) 0%,rgba(171,211,204,0) 100%);transform:scaleY(0);transform-origin:top;transition:transform .4s}
+.fc:hover{background:var(--bg3)}.fc:hover::after{transform:scaleY(1)}
+.fic{width:40px;height:40px;border:1px solid rgba(171,211,204,.2);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:1.05rem;color:var(--verde);transition:box-shadow .3s,border-color .3s}
+.fc:hover .fic{border-color:rgba(171,211,204,.5);box-shadow:0 0 14px rgba(171,211,204,.18)}
+.fc h3{font-size:.82rem;letter-spacing:.12em}.fc p{font-size:.9rem;color:var(--fg2);max-width:none}
+
+/* Steps */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.5rem}
+.sc{border:1px solid var(--line);border-radius:4px;padding:2rem;display:grid;gap:1rem;align-content:start;background:var(--bg2);transition:border-color .3s,box-shadow .3s;transform-style:preserve-3d}
+.sc:hover{border-color:rgba(171,211,204,.3);box-shadow:0 0 25px rgba(171,211,204,.06)}
+.snum{width:46px;height:46px;border:1px solid rgba(171,211,204,.3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:.82rem;color:var(--verde);transition:box-shadow .3s}
+.sc:hover .snum{box-shadow:0 0 16px rgba(171,211,204,.3)}
+.sc h3{font-size:.82rem;letter-spacing:.12em}.sc p{font-size:.9rem;color:var(--fg2);max-width:none}
+
+/* Tech */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem}
+.tc{background:var(--bg2);border:1px solid var(--line);border-radius:4px;padding:2rem;display:grid;gap:1rem;transition:border-color .3s,box-shadow .3s;transform-style:preserve-3d}
+.tc:hover{border-color:rgba(229,116,119,.3);box-shadow:0 0 22px rgba(229,116,119,.07)}
+.ttag{font-family:var(--fm);font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--salmon);border:1px solid rgba(229,116,119,.3);padding:.22rem .65rem;border-radius:1px;width:max-content}
+.tc h3{font-size:.82rem;letter-spacing:.12em}.tc p{font-size:.9rem;color:var(--fg2);max-width:none}
+
+/* Roles */
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem}
+.rc{border:1px solid var(--line);border-radius:4px;padding:1.6rem;display:grid;gap:.8rem;transition:border-color .3s,background .3s;align-content:start;transform-style:preserve-3d}
+.rc:hover{border-color:rgba(171,211,204,.32);background:rgba(171,211,204,.025)}
+.rbadge{font-family:var(--fm);font-size:.59rem;letter-spacing:.12em;text-transform:uppercase;padding:.2rem .6rem;background:rgba(171,211,204,.08);color:var(--verde);border:1px solid rgba(171,211,204,.14);border-radius:1px;width:max-content}
+.rc h3{font-size:.82rem;letter-spacing:.12em}.rc p{font-size:.88rem;color:var(--fg2);max-width:none}
+
+/* CTA */
+.ctab{position:relative;z-index:1;background:var(--salmon);text-align:center;padding:5.5rem max(52px,env(safe-area-inset-right,0px)) 5.5rem max(52px,env(safe-area-inset-left,0px));display:grid;gap:1.5rem;justify-items:center;overflow:hidden}
+.ctab::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(22,40,42,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(22,40,42,.07) 1px,transparent 1px);background-size:40px 40px}
+.ctab h2,.ctab p{position:relative}.ctab h2{color:var(--tinta)}.ctab p{color:rgba(22,40,42,.76);max-width:48ch}
+.bdark{font-family:var(--fm);font-size:.73rem;letter-spacing:.15em;text-transform:uppercase;padding:.9rem 2.2rem;background:var(--tinta);color:var(--fg);border:none;border-radius:2px;cursor:none;transition:box-shadow .2s;position:relative}
+.bdark:hover{box-shadow:0 0 25px rgba(22,40,42,.55)}
+
+/* Footer */
+footer{position:relative;z-index:1;padding:2.4rem max(52px,env(safe-area-inset-right,0px)) calc(2.4rem + env(safe-area-inset-bottom,0px)) max(52px,env(safe-area-inset-left,0px));border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+footer p{font-family:var(--fm);font-size:.66rem;letter-spacing:.07em;color:var(--fg3);margin:0;max-width:none}
+
+/* Modal */
+.moverlay{position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:200;display:flex;align-items:center;justify-content:center;padding:1rem max(16px,env(safe-area-inset-right,0px)) calc(1rem + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.moverlay.open{opacity:1;visibility:visible}
+.modal{background:var(--bg2);border:1px solid rgba(171,211,204,.2);border-radius:4px;padding:2.4rem;width:100%;max-width:420px;display:grid;gap:1.6rem;position:relative;box-shadow:0 0 70px rgba(171,211,204,.09);animation:sup .3s ease}
+@keyframes sup{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
+.mclose{position:absolute;top:.9rem;right:1rem;background:none;border:none;color:var(--fg3);font-size:1.3rem;cursor:none;line-height:1;transition:color .2s;padding:.2rem .4rem}
+.mclose:hover{color:var(--fg)}
+.mhd{display:grid;gap:.5rem}.mhd h2{font-size:1.3rem;letter-spacing:.1em}
+.rrow{display:flex;gap:.5rem;flex-wrap:wrap}
+.rchip{font-family:var(--fm);font-size:.62rem;letter-spacing:.08em;padding:.25rem .65rem;border:1px solid rgba(171,211,204,.14);border-radius:1px;color:var(--fg3);background:transparent;cursor:none;transition:border-color .2s,color .2s,background .2s}
+.rchip.on{border-color:var(--verde);color:var(--verde);background:rgba(171,211,204,.07)}
+.fg{display:grid;gap:.5rem}
+.fg label{font-family:var(--fm);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--fg3)}
+.fg input{background:rgba(255,255,255,.05);border:1px solid rgba(171,211,204,.14);border-radius:2px;padding:.72rem 1rem;color:var(--fg);font-family:var(--fm);font-size:.85rem;width:100%;outline:none;transition:border-color .2s,box-shadow .2s}
+.fg input:focus{border-color:var(--verde);box-shadow:0 0 10px rgba(171,211,204,.12)}
+.blogin{font-family:var(--fm);font-size:.73rem;letter-spacing:.15em;text-transform:uppercase;padding:.9rem;background:var(--verde);color:var(--tinta);border:none;border-radius:2px;cursor:none;font-weight:500;transition:box-shadow .2s}
+.blogin:hover{box-shadow:var(--gv)}.blogin:disabled{opacity:.5}
+.mfoot{font-family:var(--fm);font-size:.66rem;color:var(--fg3);text-align:center;letter-spacing:.05em;max-width:none}
+.mfoot a{color:var(--verde)}
+.merr{font-family:var(--fm);font-size:.7rem;color:var(--salmon);letter-spacing:.05em;display:none;max-width:none}
+
+/* Reveal */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.rv.on{opacity:1;transform:none}
+
+/* Responsive */
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;min-height:auto;gap:2.5rem}.hcwrap{order:-1}
+  .detect-layout{grid-template-columns:1fr}
+  .fgrid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:580px){.fgrid{grid-template-columns:1fr}}
+@media(max-width:680px){
+  .nlk{display:none}
+  .hero,.strip,section,.ctab,footer{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .modal{padding:1.6rem}
+}
+@media(hover:none){body{cursor:auto}.cdot,.cring,.spot{display:none}button,a{cursor:pointer}}
+@media(prefers-reduced-motion:reduce){
+  .rv{opacity:1;transform:none;transition:none}
+  .pdot,.gtext,.bgrid{animation:none}
+  .modal{animation:none}
+  .gtext{background:linear-gradient(130deg,#fff,#ABD3CC);-webkit-background-clip:text;background-clip:text}
+}
+</style>
+
+<!-- Backgrounds -->
+<canvas id="bgCv" aria-hidden="true"></canvas>
+<div class="bgrid" aria-hidden="true"></div>
+<div class="scanl" aria-hidden="true"></div>
+<div id="spot" class="spot" aria-hidden="true"></div>
+<div id="cdot" class="cdot" aria-hidden="true"></div>
+<div id="cring" class="cring" aria-hidden="true"></div>
+
+<!-- Nav -->
+<nav>
+  <span class="nlog">ALA LOA LABS</span>
+  <div class="nlks">
+    <a class="nlk" href="#detect">Detección</a>
+    <a class="nlk" href="#twin">Gemelo Digital</a>
+    <a class="nlk" href="#tech">Tecnología</a>
+    <button class="bnav" onclick="openM()">Acceder</button>
+  </div>
+</nav>
+
+<!-- Hero -->
+<div class="hero" id="hero">
+  <div class="htxt" id="htxt">
+    <p class="ey">Monitoreo vial inteligente · Chile</p>
+    <h1 class="gtext">Ve cada grieta, bache y señal antes de que fallen</h1>
+    <p>Visión computacional y GPS en un smartphone: detecta, clasifica y mapea el estado de tu red vial. Del celular al gemelo digital, en tiempo récord.</p>
+    <div class="sstat"><span class="pdot" aria-hidden="true"></span>SISTEMA EN LÍNEA · ÚLTIMA CAPTURA HACE 3 MIN</div>
+    <div class="hctas">
+      <button class="bpri" onclick="openM()">Solicitar acceso</button>
+      <a class="bout" href="#detect">Ver cómo funciona</a>
+    </div>
+  </div>
+  <div class="hcwrap" id="hviz">
+    <div class="cvborder cvcorners">
+      <canvas id="hcv" role="img" aria-label="Visualización en tiempo real del escáner vial"></canvas>
+    </div>
+    <div class="cvmeta"><span>DETECCIÓN AUTOMÁTICA · SIMULACIÓN</span><span id="fps">— fps</span></div>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="strip" id="strip">
+  <div class="stat"><div class="stn" data-t="4800">0</div><div class="stl">km monitoreados</div></div>
+  <div class="stat"><div class="stn" data-t="94" data-s="%">0%</div><div class="stl">precisión de detección</div></div>
+  <div class="stat"><div class="stn" data-t="12" data-p="+">0</div><div class="stl">tipos de hallazgo</div></div>
+  <div class="stat"><div class="stn" data-t="210">0</div><div class="stl">campañas procesadas</div></div>
+</div>
+
+<!-- Detection simulation -->
+<section id="detect" class="band">
+  <div class="shead rv">
+    <p class="ey">Detección automática</p>
+    <h2>El sistema ve, clasifica y registra en tiempo real</h2>
+    <p>Cada fotograma del recorrido pasa por los modelos de visión computacional. Baches, grietas, hundimientos y señalética aparecen georreferenciados al instante.</p>
+  </div>
+  <div class="detect-layout rv">
+    <div class="detect-pane">
+      <div class="pane-label"><span class="pdot" aria-hidden="true"></span>CAPTURA EN TIEMPO REAL · SIMULACIÓN</div>
+      <div class="detect-cv-wrap">
+        <canvas id="dCv" role="img" aria-label="Simulación de captura vial con detecciones automáticas"></canvas>
+      </div>
+      <div class="detect-ft">
+        <span id="dFrame">FRAME 00047</span>
+        <span id="dKm">KM 114.3</span>
+        <span id="dHits">0 hallazgos</span>
+      </div>
+    </div>
+    <div class="log-pane">
+      <div class="log-hd">Registro de hallazgos</div>
+      <div class="log-list" id="logList" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section id="feat">
+  <div class="shead rv"><p class="ey">Capacidades</p><h2>Un sistema que ve lo que el ojo omite</h2><p>Detección automática, georreferenciada y trazable, lista para presentar al mandante.</p></div>
+  <div class="fgrid rv">
+    <div class="fc tilt"><div class="fic" aria-hidden="true">⬡</div><h3>Detección de baches y grietas</h3><p>Clasificación automática por tipo, severidad y medida. Confianza de detección visible en cada hallazgo.</p></div>
+    <div class="fc tilt"><div class="fic" aria-hidden="true">◈</div><h3>Señalética e inventario vial</h3><p>Identifica señales existentes, deterioradas y ausentes. Contrasta contra especificaciones del MOP y normas de urbanismo.</p></div>
+    <div class="fc tilt"><div class="fic" aria-hidden="true">◎</div><h3>Gemelo digital de la ruta</h3><p>Mapa con índice de condición por segmento de 250 m. Perfil lineal completo navegable, kilómetro a kilómetro.</p></div>
+    <div class="fc tilt"><div class="fic" aria-hidden="true">◐</div><h3>Plan de mantenimiento automático</h3><p>Prioridades, plazos y cantidades calculadas a partir de las reglas vigentes. Avance verificado con imagen.</p></div>
+    <div class="fc tilt"><div class="fic" aria-hidden="true">⬢</div><h3>Paisajismo y cumplimiento normativo</h3><p>Análisis del entorno visual: vegetación, visibilidad y zonas donde la normativa exige lo que aún no está.</p></div>
+    <div class="fc tilt"><div class="fic" aria-hidden="true">≋</div><h3>Historial e informes exportables</h3><p>Comparación entre campañas, evolución del índice de condición y reporte descargable para el mandante.</p></div>
+  </div>
+</section>
+
+<!-- Digital twin -->
+<section id="twin" class="band">
+  <div class="shead rv">
+    <p class="ey">Gemelo digital</p>
+    <h2>Estado completo de tu red, actualizado en cada campaña</h2>
+    <p>Cada segmento de 250 m tiene su índice de condición calculado automáticamente. Selecciona la ruta para explorar el estado del pavimento.</p>
+  </div>
+  <div class="twin-wrap rv">
+    <div class="twin-top">
+      <div class="rtabs">
+        <button class="rtab on" onclick="setRoute(0,this)">R-5 Sur</button>
+        <button class="rtab"    onclick="setRoute(1,this)">R-68</button>
+        <button class="rtab"    onclick="setRoute(2,this)">Ruta 60</button>
+      </div>
+      <div class="twin-stats" id="twinStats"></div>
+    </div>
+    <div class="twin-cv-wrap">
+      <canvas id="tCv" role="img" aria-label="Gemelo digital de ruta con índice de condición por segmento"></canvas>
+    </div>
+    <div class="twin-leg">
+      <span class="lgi"><span class="lgi-dot" style="background:#3B8F60"></span>Bueno ≥75</span>
+      <span class="lgi"><span class="lgi-dot" style="background:#8F7A30"></span>Regular 50–74</span>
+      <span class="lgi"><span class="lgi-dot" style="background:#8F3B3D"></span>Deficiente &lt;50</span>
+      <span class="lgi"><span class="lgi-dot" style="background:#E57477;border-radius:50%;width:7px;height:7px"></span>Hallazgo detectado</span>
+    </div>
+  </div>
+</section>
+
+<!-- Steps -->
+<section id="how">
+  <div class="shead rv"><p class="ey">Proceso</p><h2>Del celular al reporte en tres pasos</h2></div>
+  <div class="sgrid rv">
+    <div class="sc tilt"><div class="snum" aria-hidden="true">01</div><h3>Captura con cámara</h3><p>Un vehículo recorre la ruta con la app en el celular. No requiere hardware especializado ni trípodes.</p></div>
+    <div class="sc tilt"><div class="snum" aria-hidden="true">02</div><h3>Procesamiento automático</h3><p>Los modelos de visión computacional analizan cada fotograma: detectan, miden y clasifican cada hallazgo con su coordenada GPS.</p></div>
+    <div class="sc tilt"><div class="snum" aria-hidden="true">03</div><h3>Dashboard y plan</h3><p>Resultados con imagen de respaldo y plan de intervenciones priorizado, listo para presentar al equipo técnico.</p></div>
+  </div>
+</section>
+
+<!-- Tech -->
+<section id="tech" class="band">
+  <div class="shead rv"><p class="ey">Tecnología</p><h2>Infraestructura construida para el terreno</h2></div>
+  <div class="tgrid rv">
+    <div class="tc tilt"><span class="ttag">Visión computacional</span><h3>Modelos especializados en pavimento</h3><p>Entrenados sobre miles de kilómetros de caminos. Detectan baches, grietas, hundimientos y demarcación horizontal con medidas reales.</p></div>
+    <div class="tc tilt"><span class="ttag">GPS + Trayectoria</span><h3>Georreferenciación por imagen</h3><p>Cada hallazgo queda vinculado a su fotograma y coordenada exacta. El perfil lineal permite navegar la ruta kilómetro a kilómetro.</p></div>
+    <div class="tc tilt"><span class="ttag">Gemelo digital</span><h3>Estado de la red en tiempo real</h3><p>Índice de condición por segmento, comparación entre campañas y seguimiento del avance de obras sin registro manual.</p></div>
+  </div>
+</section>
+
+<!-- Roles -->
+<section>
+  <div class="shead rv"><p class="ey">Para tu equipo</p><h2>Cada rol ve lo que necesita</h2></div>
+  <div class="rgrid rv">
+    <div class="rc tilt"><span class="rbadge">Inspector</span><h3>Inspector / Ing. conservación</h3><p>Revisa hallazgos con imagen, ajusta las reglas del plan y verifica la confianza de cada detección.</p></div>
+    <div class="rc tilt"><span class="rbadge">Planificación</span><h3>Jefe de mantenimiento</h3><p>Prioriza intervenciones, define plazos y hace seguimiento del avance en cada ruta.</p></div>
+    <div class="rc tilt"><span class="rbadge">Directivo</span><h3>Directivo / Mandante</h3><p>Ve el estado general de la red, la evolución entre campañas e informe resumido listo para presentar.</p></div>
+    <div class="rc tilt"><span class="rbadge">MOP / Concesión</span><h3>Concesionaria / MOP</h3><p>Cumplimiento normativo, señalética faltante y verificación de obras con imagen comparativa.</p></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="ctab" id="contact">
+  <p class="ey" style="color:rgba(22,40,42,.5)">Agenda una demostración</p>
+  <h2>¿Listo para ver tu red como nunca la habías visto?</h2>
+  <p>Una sesión de 30 minutos con datos reales de tu ruta. Sin compromiso.</p>
+  <button class="bdark" onclick="openM()">Solicitar acceso</button>
+</div>
+
+<footer>
+  <p>ALA LOA LABS · Monitoreo vial inteligente · Chile</p>
+  <p>Propuesta sin aprobar · Contenido desarrollado con apoyo de IA</p>
+</footer>
+
+<!-- Modal -->
+<div class="moverlay" id="moverlay" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+  <div class="modal">
+    <button class="mclose" onclick="closeM()" aria-label="Cerrar">×</button>
+    <div class="mhd"><p class="ey">Plataforma Ala Loa Labs</p><h2 id="mtitle">Acceder</h2></div>
+    <div>
+      <p style="font-family:var(--fm);font-size:.63rem;letter-spacing:.12em;text-transform:uppercase;color:var(--fg3);margin-bottom:.6rem;max-width:none">Perfil de acceso</p>
+      <div class="rrow">
+        <button class="rchip on" onclick="pickR(this)">Inspector</button>
+        <button class="rchip" onclick="pickR(this)">Jefe de Mantención</button>
+        <button class="rchip" onclick="pickR(this)">Directivo</button>
+        <button class="rchip" onclick="pickR(this)">Administrador</button>
+      </div>
+    </div>
+    <div style="display:grid;gap:1rem">
+      <div class="fg"><label for="me">Correo electrónico</label><input type="email" id="me" placeholder="tu@empresa.cl" autocomplete="email" oninput="clearE()"></div>
+      <div class="fg"><label for="mp">Contraseña</label><input type="password" id="mp" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <p class="merr" id="merr" role="alert"></p>
+    </div>
+    <button class="blogin" id="blogin" onclick="doLogin()">Ingresar</button>
+    <p class="mfoot">¿Primera vez? <a href="#">Solicita tu acceso</a> · <a href="#">¿Olvidaste tu contraseña?</a></p>
+  </div>
+</div>
+
+<script>
+// ── BG Particles ──────────────────────────────────────────────────────
+const bgCv=document.getElementById('bgCv'),bgCtx=bgCv.getContext('2d');
+let bW=0,bH=0;
+const stars=[];
+function resizeBg(){bW=bgCv.width=window.innerWidth;bH=bgCv.height=window.innerHeight}
+resizeBg();window.addEventListener('resize',resizeBg);
+for(let i=0;i<75;i++)stars.push({x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight,r:Math.random()*.8+.1,vx:(Math.random()-.5)*.07,vy:(Math.random()-.5)*.07,op:Math.random()*.28+.04});
+(function drawBg(){bgCtx.clearRect(0,0,bW,bH);for(const s of stars){s.x=(s.x+s.vx+bW)%bW;s.y=(s.y+s.vy+bH)%bH;bgCtx.beginPath();bgCtx.arc(s.x,s.y,s.r,0,Math.PI*2);bgCtx.fillStyle=`rgba(171,211,204,${s.op})`;bgCtx.fill()}requestAnimationFrame(drawBg)})();
+
+// ── Cursor ────────────────────────────────────────────────────────────
+const cdot=document.getElementById('cdot'),cring=document.getElementById('cring'),spot=document.getElementById('spot');
+let mx=window.innerWidth/2,my=window.innerHeight/2,rx=mx,ry=my,sx=mx,sy=my,curVis=false;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;if(!curVis){curVis=true;cdot.style.opacity='1';cring.style.opacity='1'}});
+document.addEventListener('mouseleave',()=>{cdot.style.opacity='0';cring.style.opacity='0'});
+document.addEventListener('mouseenter',()=>{if(curVis){cdot.style.opacity='1';cring.style.opacity='1'}});
+(function animCursor(){rx+=(mx-rx)*.13;ry+=(my-ry)*.13;sx+=(mx-sx)*.05;sy+=(my-sy)*.05;cdot.style.left=mx+'px';cdot.style.top=my+'px';cring.style.left=rx+'px';cring.style.top=ry+'px';spot.style.left=sx+'px';spot.style.top=sy+'px';requestAnimationFrame(animCursor)})();
+document.querySelectorAll('button,a,.fc,.sc,.tc,.rc').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cdot.classList.add('hov');cring.classList.add('hov')});
+  el.addEventListener('mouseleave',()=>{cdot.classList.remove('hov');cring.classList.remove('hov')});
+});
+
+// ── Hero parallax ─────────────────────────────────────────────────────
+const hero=document.getElementById('hero'),htxt=document.getElementById('htxt'),hviz=document.getElementById('hviz');
+hero.addEventListener('mousemove',e=>{
+  const r=hero.getBoundingClientRect();
+  const px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;
+  htxt.style.transform=`translate(${px*58}px,${py*36}px) rotateX(${py*-6}deg) rotateY(${px*5}deg)`;
+  hviz.style.transform=`translate(${px*-72}px,${py*-46}px) rotateX(${py*4}deg) rotateY(${px*-4}deg)`;
+});
+hero.addEventListener('mouseleave',()=>{
+  htxt.style.transition='transform 1.1s cubic-bezier(.22,1,.36,1)';
+  hviz.style.transition='transform 1.1s cubic-bezier(.22,1,.36,1)';
+  htxt.style.transform='none';hviz.style.transform='none';
+  setTimeout(()=>{htxt.style.transition='';hviz.style.transition=''},1100);
+});
+hero.addEventListener('mouseenter',()=>{htxt.style.transition='none';hviz.style.transition='none'});
+
+// ── Hero road scanner ─────────────────────────────────────────────────
+const hcv=document.getElementById('hcv'),hCtx=hcv.getContext('2d');
+let LW=0,LH=0,hTick=0,hLast=0,fpsV=0;
+const hFnds=[
+  {fx:.18,fy:.52,fw:.12,fh:.09,label:'Bache',color:'#E57477',conf:91},
+  {fx:.40,fy:.42,fw:.17,fh:.07,label:'Grieta',color:'#E5A374',conf:87},
+  {fx:.64,fy:.54,fw:.10,fh:.11,label:'Hundimiento',color:'#E57477',conf:78},
+  {fx:.51,fy:.24,fw:.08,fh:.08,label:'Señal',color:'#ABD3CC',conf:95},
+];
+const hVis=new Set();let hScanX=0;
+function hResize(){const r=hcv.getBoundingClientRect(),d=window.devicePixelRatio||1;LW=r.width;LH=r.height;hcv.width=Math.round(LW*d);hcv.height=Math.round(LH*d);hCtx.setTransform(d,0,0,d,0,0)}
+(function hFrame(ts){
+  if(!LW)hResize();
+  if(!LW){requestAnimationFrame(hFrame);return}
+  const dt=ts-hLast;if(hLast&&dt>0)fpsV=Math.round(1000/dt);hLast=ts;hTick++;
+  if(hTick%48===0)document.getElementById('fps').textContent=fpsV+' fps';
+  hScanX=(hTick*.0022)%1;
+  hFnds.forEach((_,i)=>{if(hScanX>hFnds[i].fx+hFnds[i].fw*.5)hVis.add(i)});
+  if(hScanX<.02)hVis.clear();
+  hCtx.fillStyle='#0C1C1E';hCtx.fillRect(0,0,LW,LH);
+  hCtx.strokeStyle='rgba(171,211,204,0.055)';hCtx.lineWidth=.7;
+  for(let x=0;x<LW;x+=28){hCtx.beginPath();hCtx.moveTo(x,0);hCtx.lineTo(x,LH);hCtx.stroke()}
+  for(let y=0;y<LH;y+=28){hCtx.beginPath();hCtx.moveTo(0,y);hCtx.lineTo(LW,y);hCtx.stroke()}
+  hCtx.beginPath();hCtx.moveTo(LW*.11,LH*.97);hCtx.lineTo(LW*.89,LH*.97);hCtx.lineTo(LW*.70,LH*.16);hCtx.lineTo(LW*.30,LH*.16);hCtx.closePath();hCtx.fillStyle='#122427';hCtx.fill();
+  hCtx.strokeStyle='rgba(255,255,255,.07)';hCtx.lineWidth=1.4;hCtx.setLineDash([]);
+  hCtx.beginPath();hCtx.moveTo(LW*.15,LH*.97);hCtx.lineTo(LW*.32,LH*.16);hCtx.stroke();
+  hCtx.beginPath();hCtx.moveTo(LW*.85,LH*.97);hCtx.lineTo(LW*.68,LH*.16);hCtx.stroke();
+  hCtx.strokeStyle='rgba(255,255,255,.12)';hCtx.setLineDash([10,12]);
+  hCtx.beginPath();hCtx.moveTo(LW*.5,LH*.16);hCtx.lineTo(LW*.5,LH*.97);hCtx.stroke();hCtx.setLineDash([]);
+  hFnds.forEach((f,i)=>{
+    if(!hVis.has(i))return;
+    const x=f.fx*LW,y=f.fy*LH,w=f.fw*LW,h=f.fh*LH,cs=Math.min(w,h)*.4,ph=Math.sin(hTick*.07+i)*.4+.6;
+    hCtx.strokeStyle=f.color;hCtx.lineWidth=1.5;hCtx.globalAlpha=ph;
+    [[x,y,1,1],[x+w,y,-1,1],[x,y+h,1,-1],[x+w,y+h,-1,-1]].forEach(([cx,cy,sx2,sy2])=>{
+      hCtx.beginPath();hCtx.moveTo(cx,cy);hCtx.lineTo(cx+sx2*cs,cy);hCtx.stroke();
+      hCtx.beginPath();hCtx.moveTo(cx,cy);hCtx.lineTo(cx,cy+sy2*cs);hCtx.stroke();
+    });
+    hCtx.globalAlpha=1;
+    const fs=Math.max(9,Math.round(LW*.019));
+    hCtx.font=`${fs}px "Share Tech Mono",monospace`;hCtx.fillStyle=f.color;
+    hCtx.fillText(`${f.label}  ${f.conf}%`,x+2,y-5);
+  });
+  const hudY=Math.round(LH*.82),hfs=Math.max(8,Math.round(LW*.018)),lfs=Math.max(6,Math.round(LW*.013)),pad=8;
+  // Labeled progress bar
+  const barH=Math.max(16,Math.round(LH*.052));
+  hCtx.fillStyle='rgba(6,14,16,0.9)';hCtx.fillRect(0,0,LW,barH);
+  hCtx.fillStyle='rgba(171,211,204,0.09)';hCtx.fillRect(0,0,hScanX*LW,barH);
+  const pg=hCtx.createLinearGradient(hScanX*LW-24,0,hScanX*LW+2,0);
+  pg.addColorStop(0,'rgba(171,211,204,0)');pg.addColorStop(1,'rgba(171,211,204,0.55)');
+  hCtx.fillStyle=pg;hCtx.fillRect(hScanX*LW-24,0,26,barH);
+  hCtx.strokeStyle='rgba(171,211,204,0.2)';hCtx.lineWidth=.8;
+  hCtx.beginPath();hCtx.moveTo(0,barH);hCtx.lineTo(LW,barH);hCtx.stroke();
+  const bf=Math.max(7,Math.round(LW*.015));
+  hCtx.font=`${bf}px "Share Tech Mono",monospace`;
+  hCtx.fillStyle='rgba(171,211,204,0.52)';hCtx.textAlign='left';
+  hCtx.fillText('▶  VIDEOANALÍTICA VIAL',pad,barH/2+bf*.38);
+  hCtx.fillStyle='rgba(255,255,255,0.88)';hCtx.textAlign='right';
+  hCtx.fillText(`${Math.round(hScanX*100)}% PROCESADO`,LW-pad,barH/2+bf*.38);
+  hCtx.textAlign='left';
+  // Scan line clipped above HUD
+  const sx2=hScanX*LW,sg=hCtx.createLinearGradient(sx2-50,0,sx2+8,0);
+  sg.addColorStop(0,'rgba(171,211,204,0)');sg.addColorStop(.65,'rgba(171,211,204,0.06)');sg.addColorStop(1,'rgba(171,211,204,0.6)');
+  hCtx.fillStyle=sg;hCtx.fillRect(sx2-50,0,58,hudY);
+  hCtx.strokeStyle='#ABD3CC';hCtx.lineWidth=1.5;hCtx.shadowColor='#ABD3CC';hCtx.shadowBlur=12;
+  hCtx.beginPath();hCtx.moveTo(sx2,0);hCtx.lineTo(sx2,hudY);hCtx.stroke();hCtx.shadowBlur=0;
+  // Bottom HUD panel
+  hCtx.fillStyle='rgba(6,14,16,0.9)';hCtx.fillRect(0,hudY,LW,LH-hudY);
+  hCtx.strokeStyle='rgba(171,211,204,0.3)';hCtx.lineWidth=1;hCtx.beginPath();hCtx.moveTo(0,hudY);hCtx.lineTo(LW,hudY);hCtx.stroke();
+  const divs=[LW*.33,LW*.55,LW*.76];
+  divs.forEach(dx2=>{hCtx.strokeStyle='rgba(171,211,204,0.1)';hCtx.lineWidth=.6;hCtx.beginPath();hCtx.moveTo(dx2,hudY+3);hCtx.lineTo(dx2,LH-3);hCtx.stroke()});
+  const labY=hudY+lfs+5,valY=LH-5;
+  hCtx.font=`${lfs}px "Share Tech Mono",monospace`;hCtx.fillStyle='rgba(171,211,204,0.35)';
+  hCtx.fillText('GPS',pad,labY);hCtx.fillText('KM',divs[0]+pad,labY);hCtx.fillText('VEL',divs[1]+pad,labY);hCtx.fillText('DETECCIONES',divs[2]+pad,labY);
+  hCtx.font=`${hfs}px "Share Tech Mono",monospace`;hCtx.fillStyle='rgba(171,211,204,0.82)';
+  hCtx.fillText('-33.4569° / -70.6483°',pad,valY);hCtx.fillText(`${(hScanX*22+114.3).toFixed(2)}`,divs[0]+pad,valY);
+  hCtx.fillStyle='rgba(255,255,255,.62)';hCtx.fillText('38.4 km/h',divs[1]+pad,valY);
+  hCtx.fillStyle=hVis.size>0?'#E57477':'rgba(171,211,204,0.58)';hCtx.fillText(`${hVis.size} hallazgo${hVis.size!==1?'s':''}`,divs[2]+pad,valY);
+  hCtx.textAlign='left';
+  requestAnimationFrame(hFrame);
+})(0);
+window.addEventListener('resize',()=>{if(LW)hResize()});
+
+// ── Detection simulation ──────────────────────────────────────────────
+const dCv=document.getElementById('dCv'),dCtx=dCv.getContext('2d');
+let dW=0,dH=0,dActive=false,dTick=0,dPhase=0,dPT=0,dRI=0,dDet=[];
+const dScenes=[
+  {frame:'00047',km:114.3,damages:[
+    {fx:.31,fy:.64,fw:.13,fh:.10,label:'BACHE SEVERO',sub:'Ø 48cm · Pista 2',color:'#E57477',conf:91},
+    {fx:.52,fy:.50,fw:.28,fh:.05,label:'GRIETA 4.2m',sub:'Longitudinal · Eje',color:'#E5A374',conf:87},
+  ]},
+  {frame:'00048',km:114.8,damages:[
+    {fx:.38,fy:.59,fw:.20,fh:.16,label:'HUNDIMIENTO',sub:'2.8m² · Severo',color:'#E57477',conf:83},
+    {fx:.10,fy:.78,fw:.35,fh:.04,label:'DEMARCACIÓN',sub:'Desgastada 7m · Borde',color:'#ABD3CC',conf:76},
+  ]},
+  {frame:'00049',km:115.2,damages:[
+    {fx:.25,fy:.64,fw:.10,fh:.08,label:'BACHE MOD.',sub:'Ø 32cm · Pista 2',color:'#E5A374',conf:88},
+    {fx:.62,fy:.71,fw:.12,fh:.09,label:'BACHE MOD.',sub:'Ø 29cm · Pista 1',color:'#E5A374',conf:85},
+    {fx:.80,fy:.23,fw:.12,fh:.17,label:'SEÑAL DETERIORADA',sub:'Prioridad alta',color:'#ABD3CC',conf:92},
+  ]},
+  {frame:'00050',km:115.6,damages:[]},
+  {frame:'00051',km:116.1,damages:[
+    {fx:.22,fy:.44,fw:.46,fh:.05,label:'GRIETA TRANSVERSAL',sub:'9.2m · Severa',color:'#E57477',conf:94},
+  ]},
+];
+let dSI=0;
+const DS=90,DR=52,DH=100;
+
+function dRsz(){const r=dCv.getBoundingClientRect(),d=window.devicePixelRatio||1;dW=r.width;dH=r.height;dCv.width=Math.round(dW*d);dCv.height=Math.round(dH*d);dCtx.setTransform(d,0,0,d,0,0)}
+
+function srng(seed){let s=seed|0;return()=>{s=(s*1664525+1013904223)&0x7FFFFFFF;return s/0x7FFFFFFF}}
+
+function drawDetect(){
+  if(!dW||!dH)return;
+  const sc=dScenes[dSI],hy=dH*.38;
+  dCtx.fillStyle='#060E10';dCtx.fillRect(0,0,dW,dH);
+  const sky=dCtx.createLinearGradient(0,0,0,hy);sky.addColorStop(0,'#090F11');sky.addColorStop(1,'#0C1C1E');
+  dCtx.fillStyle=sky;dCtx.fillRect(0,0,dW,hy);
+  // Silhouette
+  const rg=srng(42);dCtx.beginPath();
+  for(let x=0;x<=dW;x+=15){const h2=Math.sin(x*.025)*12+Math.sin(x*.011)*8+10;x===0?dCtx.moveTo(x,hy-h2):dCtx.lineTo(x,hy-h2)}
+  dCtx.lineTo(dW,hy);dCtx.lineTo(0,hy);dCtx.closePath();dCtx.fillStyle='#0E2224';dCtx.fill();
+  // Road
+  dCtx.beginPath();dCtx.moveTo(dW*.04,dH);dCtx.lineTo(dW*.96,dH);dCtx.lineTo(dW*.57,hy);dCtx.lineTo(dW*.43,hy);dCtx.closePath();dCtx.fillStyle='#1C2A2C';dCtx.fill();
+  // Grain
+  dCtx.fillStyle='rgba(255,255,255,0.011)';
+  for(let i=0;i<180;i++){const a=rg(),b=rg();dCtx.beginPath();dCtx.arc(dW*.04+a*(dW*.92),hy+b*(dH-hy),.7,0,Math.PI*2);dCtx.fill()}
+  // Edge + center dash
+  dCtx.strokeStyle='rgba(255,255,255,.26)';dCtx.lineWidth=1.5;dCtx.setLineDash([]);
+  dCtx.beginPath();dCtx.moveTo(dW*.09,dH);dCtx.lineTo(dW*.44,hy);dCtx.stroke();
+  dCtx.beginPath();dCtx.moveTo(dW*.91,dH);dCtx.lineTo(dW*.56,hy);dCtx.stroke();
+  dCtx.strokeStyle='rgba(255,255,255,.13)';dCtx.setLineDash([dH*.04,dH*.05]);
+  dCtx.beginPath();dCtx.moveTo(dW*.5,hy+8);dCtx.lineTo(dW*.5,dH);dCtx.stroke();dCtx.setLineDash([]);
+  // Damage shapes
+  for(const d of sc.damages){
+    const x=d.fx*dW,y=d.fy*dH,w=d.fw*dW,h=d.fh*dH;
+    if(y<hy)continue;
+    dCtx.save();dCtx.globalAlpha=.65;
+    if(d.label.includes('BACHE')||d.label.includes('HUNDIMIENTO')){
+      dCtx.beginPath();dCtx.ellipse(x+w/2,y+h/2,w/2*1.1,h/2*.9,0,0,Math.PI*2);dCtx.fillStyle='#091114';dCtx.fill();
+    }else if(d.label.includes('GRIETA')){
+      dCtx.strokeStyle='#0A1517';dCtx.lineWidth=2.5;
+      dCtx.beginPath();dCtx.moveTo(x,y+h/2);dCtx.bezierCurveTo(x+w*.3,y+h*.25,x+w*.7,y+h*.75,x+w,y+h/2);dCtx.stroke();
+    }else if(d.label.includes('DEMARCACIÓN')){
+      dCtx.strokeStyle='rgba(255,255,255,.08)';dCtx.lineWidth=4;dCtx.setLineDash([w*.12,w*.08]);
+      dCtx.beginPath();dCtx.moveTo(x,y+h/2);dCtx.lineTo(x+w,y+h/2);dCtx.stroke();dCtx.setLineDash([]);
+    }
+    dCtx.restore();
+  }
+  // Detection boxes
+  for(const d of dDet){
+    const x=d.fx*dW,y=d.fy*dH,w=d.fw*dW,h=d.fh*dH,cs=Math.min(w,h)*.38;
+    dCtx.strokeStyle=d.color;dCtx.lineWidth=1.5;dCtx.shadowColor=d.color;dCtx.shadowBlur=8;
+    [[x,y,1,1],[x+w,y,-1,1],[x,y+h,1,-1],[x+w,y+h,-1,-1]].forEach(([cx,cy,sx2,sy2])=>{
+      dCtx.beginPath();dCtx.moveTo(cx,cy);dCtx.lineTo(cx+sx2*cs,cy);dCtx.stroke();
+      dCtx.beginPath();dCtx.moveTo(cx,cy);dCtx.lineTo(cx,cy+sy2*cs);dCtx.stroke();
+    });
+    dCtx.shadowBlur=0;
+    const fs=Math.max(9,Math.round(dW*.019));
+    dCtx.font=`${fs}px "Share Tech Mono",monospace`;dCtx.fillStyle=d.color;
+    dCtx.fillText(`${d.label}  ${d.conf}%`,x+2,Math.max(fs+4,y-4));
+  }
+  // Scan
+  const slY=hy+((dTick*2.1)%(dH-hy)),slG=dCtx.createLinearGradient(0,slY-22,0,slY+2);
+  slG.addColorStop(0,'rgba(171,211,204,0)');slG.addColorStop(1,'rgba(171,211,204,0.09)');
+  dCtx.fillStyle=slG;dCtx.fillRect(0,slY-22,dW,24);
+  // HUD
+  const hfs=Math.max(8,Math.round(dW*.019));
+  dCtx.font=`${hfs}px "Share Tech Mono",monospace`;dCtx.fillStyle='rgba(171,211,204,0.52)';
+  dCtx.fillText(`GPS  -33.4571° / -70.6481°`,8,hfs+4);
+  dCtx.fillText(`KM   ${sc.km.toFixed(1)}`,8,hfs*2+8);dCtx.fillText(`VEL  38.4 km/h`,8,hfs*3+12);
+  dCtx.textAlign='right';dCtx.fillStyle='rgba(171,211,204,0.4)';
+  dCtx.fillText(`FRAME ${sc.frame}`,dW-8,hfs+4);
+  dCtx.fillStyle=dDet.length?'#E57477':'rgba(171,211,204,0.4)';
+  dCtx.fillText(`${dDet.length} detec.`,dW-8,hfs*2+8);dCtx.textAlign='left';
+}
+
+function dStep(){
+  dTick++;dPT++;
+  const sc=dScenes[dSI];
+  if(dPhase===0){
+    if(dPT>DS){dPhase=1;dPT=0;dRI=0;dDet=[];if(!sc.damages.length){dPhase=2;addGoodLog(sc.km)}}
+  }else if(dPhase===1){
+    if(dRI<sc.damages.length&&dPT>DR){dPT=0;const d=sc.damages[dRI];dDet.push(d);addDetLog(d,sc.km);dRI++}
+    else if(dRI>=sc.damages.length){dPhase=2;dPT=0}
+  }else if(dPhase===2){
+    if(dPT>DH){dSI=(dSI+1)%dScenes.length;dPhase=0;dPT=0;dDet=[];const ns=dScenes[dSI];document.getElementById('dFrame').textContent=`FRAME ${ns.frame}`;document.getElementById('dKm').textContent=`KM ${ns.km.toFixed(1)}`}
+  }
+  document.getElementById('dHits').textContent=`${dDet.length} hallazgo${dDet.length!==1?'s':''}`;
+  drawDetect();
+}
+
+function addDetLog(d,km){
+  const ll=document.getElementById('logList'),el=document.createElement('div');el.className='log-entry';
+  const circ=75.4;
+  el.innerHTML=`<div class="log-arc-col"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="12" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="2.5"/><circle class="arc-fg" cx="17" cy="17" r="12" fill="none" stroke="${d.color}" stroke-width="2.5" stroke-dasharray="${circ}" stroke-dashoffset="${circ}" transform="rotate(-90 17 17)" stroke-linecap="round" style="transition:stroke-dashoffset .65s ease;filter:drop-shadow(0 0 4px ${d.color})"/></svg><span class="log-pct" style="color:${d.color}">${d.conf}%</span></div><div class="log-text-col"><div class="log-typ" style="color:${d.color}">${d.label}</div><div class="log-loc">${d.sub} · KM ${km.toFixed(1)}</div></div>`;
+  ll.prepend(el);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const a=el.querySelector('.arc-fg');if(a)a.style.strokeDashoffset=(circ*(1-d.conf/100)).toFixed(1)}));
+  while(ll.children.length>9)ll.removeChild(ll.lastChild);
+}
+function addGoodLog(km){
+  const ll=document.getElementById('logList'),el=document.createElement('div');el.className='log-entry';
+  el.innerHTML=`<div class="log-typ" style="color:#ABD3CC">SIN HALLAZGOS</div><div class="log-loc">KM ${km.toFixed(1)} · Condición buena</div>`;
+  ll.prepend(el);while(ll.children.length>9)ll.removeChild(ll.lastChild);
+}
+
+new IntersectionObserver(es=>{
+  if(es[0].isIntersecting&&!dActive){dActive=true;dRsz();(function dL(){dStep();requestAnimationFrame(dL)})()}
+},{threshold:.2}).observe(document.getElementById('detect'));
+window.addEventListener('resize',()=>{if(dActive)dRsz()});
+
+// ── Digital twin ──────────────────────────────────────────────────────
+const tCv=document.getElementById('tCv'),tCtx=tCv.getContext('2d');
+let tW=0,tH=0,tActive=false,tTick=0,aR=0;
+
+function srng2(seed){let s=seed|0;return()=>{s=(s*1664525+1013904223)&0x7FFFFFFF;return s/0x7FFFFFFF}}
+function genSegs(n,seed){const rg=srng2(seed);let ici=60+rg()*25;const out=[];for(let i=0;i<n;i++){ici+=(rg()-.52)*9+Math.sin(i*.12+seed*.5)*3;ici=Math.max(5,Math.min(99,ici));out.push(Math.round(ici))}return out}
+
+const routes=[
+  {name:'R-5 Sur',ks:100,ke:160},
+  {name:'R-68',ks:0,ke:52},
+  {name:'Ruta 60',ks:25,ke:95},
+].map((r,i)=>{
+  const n=Math.round((r.ke-r.ks)*4);const segs=genSegs(n,i*137+73);
+  const good=segs.filter(s=>s>=75).length/n,reg=segs.filter(s=>s>=50&&s<75).length/n,bad=segs.filter(s=>s<50).length/n;
+  const avg=Math.round(segs.reduce((a,b)=>a+b,0)/n);
+  const rg=srng2(i*31+17);
+  const markers=segs.map((ici,idx)=>ici<50&&rg()>.55?{idx,ici}:null).filter(Boolean);
+  return{...r,segs,stats:{good,reg,bad,avg},markers};
+});
+
+function iciCol(ici){return ici>=75?'#3B8F60':ici>=50?'#8F7A30':'#8F3B3D'}
+
+function drawTwin(){
+  tCtx.clearRect(0,0,tW,tH);tCtx.fillStyle='#0C1C1E';tCtx.fillRect(0,0,tW,tH);
+  const rt=routes[aR],n=rt.segs.length;
+  const ml=56,mr=16,rw=tW-ml-mr,cy=tH*.5;
+  const lH=Math.max(7,Math.min(13,tH*.105)),gap=2,roadTop=cy-lH*2-gap-2,roadBot=cy+lH*2+gap+2;
+  const segW=rw/n;
+  // Grid
+  tCtx.strokeStyle='rgba(171,211,204,0.04)';tCtx.lineWidth=.5;
+  for(let x=ml;x<=ml+rw;x+=rw/10){tCtx.beginPath();tCtx.moveTo(x,0);tCtx.lineTo(x,tH);tCtx.stroke()}
+  // Segments
+  rt.segs.forEach((ici,i)=>{
+    const sx=ml+i*segW,c=iciCol(ici);tCtx.fillStyle=c;
+    tCtx.fillRect(sx,cy-lH*2-gap,segW,lH);
+    tCtx.fillRect(sx,cy-lH,segW,lH);
+    tCtx.fillRect(sx,cy+gap,segW,lH);
+    tCtx.fillRect(sx,cy+lH+gap,segW,lH);
+  });
+  // Median
+  tCtx.fillStyle='#0C1C1E';tCtx.fillRect(ml,cy-gap/2,rw,gap);
+  tCtx.fillStyle='rgba(12,28,30,.7)';tCtx.fillRect(ml,cy-lH-gap,rw,gap);tCtx.fillRect(ml,cy,rw,gap);
+  // Border
+  tCtx.strokeStyle='rgba(171,211,204,0.18)';tCtx.lineWidth=1;tCtx.setLineDash([]);
+  tCtx.strokeRect(ml,roadTop,rw,roadBot-roadTop);
+  // KM labels
+  const kmR=rt.ke-rt.ks,step=kmR<=30?5:kmR<=60?10:15;
+  const hfs=Math.max(8,Math.round(tW*.016));
+  tCtx.font=`${hfs}px "Share Tech Mono",monospace`;tCtx.textAlign='center';
+  for(let km=rt.ks;km<=rt.ke;km+=step){
+    const px=ml+((km-rt.ks)/kmR)*rw;
+    tCtx.strokeStyle='rgba(171,211,204,0.07)';tCtx.lineWidth=.5;tCtx.setLineDash([2,4]);
+    tCtx.beginPath();tCtx.moveTo(px,roadTop-5);tCtx.lineTo(px,roadBot+5);tCtx.stroke();tCtx.setLineDash([]);
+    tCtx.fillStyle='rgba(171,211,204,0.4)';tCtx.fillText(`${km}`,px,roadBot+hfs+8);
+  }
+  tCtx.textAlign='left';tCtx.fillStyle='rgba(171,211,204,0.3)';tCtx.fillText('KM',4,roadBot+hfs+8);
+  // ICI label row
+  tCtx.fillStyle='rgba(171,211,204,0.45)';tCtx.font=`${hfs}px "Share Tech Mono",monospace`;
+  tCtx.fillText(`ICI MEDIO: ${rt.stats.avg}`,ml,roadTop-10);
+  tCtx.textAlign='right';
+  tCtx.fillStyle='#ABD3CC';tCtx.fillText(`${Math.round(rt.stats.good*100)}% bueno`,tW-mr,roadTop-10);
+  tCtx.fillStyle='#D4B840';tCtx.fillText(`${Math.round(rt.stats.reg*100)}% regular`,tW-mr-tW*.14,roadTop-10);
+  tCtx.fillStyle='#E57477';tCtx.fillText(`${Math.round(rt.stats.bad*100)}% defic.`,tW-mr-tW*.28,roadTop-10);
+  tCtx.textAlign='left';
+  // Markers
+  rt.markers.forEach(m=>{
+    const px=ml+(m.idx+.5)*segW,side=m.idx%2===0?-1:1;
+    const my=side<0?roadTop-13:roadBot+13;
+    const p=Math.sin(tTick*.07+m.idx*.4)*.4+.6,r=2.5+p*2;
+    tCtx.beginPath();tCtx.arc(px,my,r,0,Math.PI*2);
+    tCtx.fillStyle=m.ici<30?`rgba(229,116,119,${p*.9})`:`rgba(229,163,116,${p*.9})`;tCtx.fill();
+  });
+  // Scan line
+  const scX=ml+((tTick*.4)%rw),scG=tCtx.createLinearGradient(scX-18,0,scX+3,0);
+  scG.addColorStop(0,'rgba(171,211,204,0)');scG.addColorStop(1,'rgba(171,211,204,0.13)');
+  tCtx.fillStyle=scG;tCtx.fillRect(scX-18,roadTop-18,21,roadBot-roadTop+36);
+  tCtx.strokeStyle='rgba(171,211,204,0.28)';tCtx.lineWidth=.8;
+  tCtx.beginPath();tCtx.moveTo(scX,roadTop-18);tCtx.lineTo(scX,roadBot+18);tCtx.stroke();
+  tTick++;
+}
+
+function tRsz(){const r=tCv.getBoundingClientRect(),d=window.devicePixelRatio||1;tW=r.width;tH=r.height;tCv.width=Math.round(tW*d);tCv.height=Math.round(tH*d);tCtx.setTransform(d,0,0,d,0,0)}
+
+function updTwinStats(){
+  const r=routes[aR];
+  document.getElementById('twinStats').innerHTML=
+    `<span>${r.ke-r.ks} km</span>`+
+    `<span style="color:#ABD3CC">${Math.round(r.stats.good*100)}% bueno</span>`+
+    `<span style="color:#D4B840">${Math.round(r.stats.reg*100)}% regular</span>`+
+    `<span style="color:#E57477">${Math.round(r.stats.bad*100)}% defic.</span>`+
+    `<span>ICI ${r.stats.avg}</span>`;
+}
+
+function setRoute(idx,btn){aR=idx;document.querySelectorAll('.rtab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');updTwinStats()}
+
+// Set canvas height
+tCv.style.height=Math.round(Math.max(140,window.innerHeight*.3))+'px';
+window.addEventListener('resize',()=>{tCv.style.height=Math.round(Math.max(140,window.innerHeight*.3))+'px';if(tActive)tRsz()});
+
+new IntersectionObserver(es=>{
+  if(es[0].isIntersecting&&!tActive){tActive=true;tRsz();updTwinStats();(function tL(){drawTwin();requestAnimationFrame(tL)})()}
+},{threshold:.15}).observe(document.getElementById('twin'));
+
+// ── Stats counters ────────────────────────────────────────────────────
+let statsOk=false;
+new IntersectionObserver(es=>{
+  if(es[0].isIntersecting&&!statsOk){statsOk=true;
+    document.querySelectorAll('#strip [data-t]').forEach(el=>{
+      const t=parseInt(el.dataset.t),s=el.dataset.s||'',p=el.dataset.p||'';
+      const st=performance.now(),dur=1800;
+      (function step(now){const e=1-Math.pow(1-Math.min((now-st)/dur,1),3);el.textContent=p+Math.round(t*e).toLocaleString('es-CL')+s;if(e<1)requestAnimationFrame(step)})(st);
+    });
+  }
+},{threshold:.4}).observe(document.getElementById('strip'));
+
+// ── Scroll reveal ─────────────────────────────────────────────────────
+const rvObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on')}),{threshold:.08});
+document.querySelectorAll('.rv').forEach(el=>rvObs.observe(el));
+
+// ── 3D tilt ───────────────────────────────────────────────────────────
+document.querySelectorAll('.tilt').forEach(el=>{
+  el.addEventListener('mousemove',e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.transform=`perspective(700px) rotateY(${x*7}deg) rotateX(${-y*7}deg) translateZ(4px)`});
+  el.addEventListener('mouseleave',()=>{el.style.transition='transform .45s ease';el.style.transform='perspective(700px) rotateY(0) rotateX(0) translateZ(0)';setTimeout(()=>el.style.transition='',450)});
+  el.addEventListener('mouseenter',()=>el.style.transition='none');
+});
+
+// ── Modal ─────────────────────────────────────────────────────────────
+function openM(){document.getElementById('moverlay').classList.add('open');setTimeout(()=>document.getElementById('me').focus(),300)}
+function closeM(){document.getElementById('moverlay').classList.remove('open')}
+function pickR(b){document.querySelectorAll('.rchip').forEach(c=>c.classList.remove('on'));b.classList.add('on')}
+function clearE(){const e=document.getElementById('merr');e.textContent='';e.style.display='none'}
+function doLogin(){
+  const em=document.getElementById('me').value.trim(),pw=document.getElementById('mp').value;
+  const err=document.getElementById('merr'),btn=document.getElementById('blogin');
+  if(!em||!pw){err.textContent='Ingresa tu correo y contraseña.';err.style.display='block';(!em?document.getElementById('me'):document.getElementById('mp')).focus();return}
+  btn.textContent='VERIFICANDO…';btn.disabled=true;
+  setTimeout(()=>{btn.textContent='INGRESAR';btn.disabled=false;err.textContent='Credenciales incorrectas. Solicita acceso si eres nuevo.';err.style.display='block'},1600);
+}
+document.getElementById('moverlay').addEventListener('click',e=>{if(e.target===e.currentTarget)closeM()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+</script>
