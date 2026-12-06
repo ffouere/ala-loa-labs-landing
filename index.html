@@ -240,12 +240,11 @@ footer p{font-family:var(--fm);font-size:.66rem;letter-spacing:.07em;color:var(-
   <p class="ey" style="color:rgba(22,40,42,.5)">Agenda una demostración</p>
   <h2>¿Listo para ver tu red como nunca la habías visto?</h2>
   <p>Una sesión de 30 minutos con datos reales de tu ruta. Sin compromiso.</p>
-  <button class="bdark" onclick="openM()">Solicitar acceso</button>
+  <p style="font-family:var(--fm);font-size:.82rem;letter-spacing:.1em;color:rgba(22,40,42,.7);max-width:none">¿Quieres una reunión? Escríbenos a <a href="mailto:aloha@alaloa.cl" style="color:var(--tinta);text-decoration:underline;text-underline-offset:3px">aloha@alaloa.cl</a></p>
 </div>
 
 <footer>
   <p>ALA LOA LABS · Monitoreo vial inteligente · Chile</p>
-  <p>Propuesta sin aprobar · Contenido desarrollado con apoyo de IA</p>
 </footer>
 
 <!-- Modal -->
@@ -294,9 +293,6 @@ document.querySelectorAll('button,a,.fc,.sc,.tc,.rc').forEach(el=>{
   el.addEventListener('mouseleave',()=>{cdot.classList.remove('hov');cring.classList.remove('hov')});
 });
 
-  el.addEventListener('mouseleave',()=>{el.style.transition='transform .45s ease';el.style.transform='perspective(700px) rotateY(0) rotateX(0) translateZ(0)';setTimeout(()=>el.style.transition='',450)});
-  el.addEventListener('mouseenter',()=>el.style.transition='none');
-});
 
 // ── Modal ─────────────────────────────────────────────────────────────
 function openM(){document.getElementById('moverlay').classList.add('open');setTimeout(()=>document.getElementById('me').focus(),300)}
