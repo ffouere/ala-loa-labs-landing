@@ -111,6 +111,9 @@ footer p{font-family:var(--fm);font-size:.66rem;letter-spacing:.07em;color:var(-
   .nlk{display:none}
   .ctab,footer{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
   .modal{padding:1.6rem}
+  .bnav{padding:.6rem 1.2rem;font-size:.7rem}
+  .ctab{padding-top:4rem;padding-bottom:4rem;gap:1.2rem}
+  .ctab h2{font-size:clamp(1.3rem,6vw,1.9rem)}
 }
 @media(hover:none){body{cursor:auto}.cdot,.cring,.spot{display:none}button,a{cursor:pointer}}
 @media(prefers-reduced-motion:reduce){
@@ -159,7 +162,14 @@ footer p{font-family:var(--fm);font-size:.66rem;letter-spacing:.07em;color:var(-
 .iv-el.iv-fuera{opacity:0}
 .iv-scroll{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.5rem;font-family:var(--fm);font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--verde);opacity:.5;animation:ivScrollAnim 2s ease-in-out infinite}
 @keyframes ivScrollAnim{0%,100%{opacity:.5;transform:translateX(-50%) translateY(0)}50%{opacity:.8;transform:translateX(-50%) translateY(5px)}}
-@media(max-width:640px){.iv-titulo{font-size:5.95vw;letter-spacing:.1em}.iv-postes{padding:0 8%}}
+@media(max-width:640px){
+  .iv-titulo{font-size:clamp(1.5rem,7.5vw,2.4rem);letter-spacing:.07em;width:92vw}
+  .iv-postes{padding:0 8%}
+  .iv-auto{--w:clamp(180px,52vw,290px)}
+  .iv-zona{min-height:60px;margin:.5vh 0 1vh}
+  .iv-panel p{font-size:clamp(10px,3.2vw,20px)}
+  .iv-wrap{padding-bottom:1.5rem}
+}
 @media(prefers-reduced-motion:reduce){
   .iv-camino .iv-eje{animation:none}
   .iv-titulo .iv-r{animation:none;width:auto;opacity:1}
