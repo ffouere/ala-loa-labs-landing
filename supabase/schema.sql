@@ -16,6 +16,7 @@ create table public.profiles (
   email      text not null,
   role       public.app_role not null default 'empresa',
   empresa_id uuid references public.empresas (id) on delete set null,
+  activo     boolean not null default true,
   created_at timestamptz not null default now()
 );
 
@@ -35,7 +36,8 @@ alter table public.invitaciones enable row level security;
 
 create function public.is_admin() returns boolean
 language sql security definer set search_path = public stable as $$
-  select exists (select 1 from public.profiles where id = auth.uid() and role = 'administrador');
+  select exists (select 1 from public.profiles
+                 where id = auth.uid() and role = 'administrador' and activo);
 $$;
 
 create function public.current_empresa_id() returns uuid
@@ -62,6 +64,42 @@ create policy "admin gestiona invitaciones" on public.invitaciones for all using
 revoke all on public.empresas, public.profiles, public.invitaciones from anon, authenticated;
 grant select, insert, update, delete on public.empresas, public.invitaciones to authenticated;
 grant select, update on public.profiles to authenticated;
+
+-- 3c. Gestión de usuarios desde la página de administración -----------------------
+
+-- Nunca dejar el sistema sin un administrador activo (ni por cambio de rol,
+-- ni por desactivación, ni por eliminación).
+create function public.proteger_ultimo_admin() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if old.role = 'administrador' and old.activo
+     and (tg_op = 'DELETE' or new.role <> 'administrador' or not new.activo)
+     and not exists (select 1 from public.profiles
+                     where role = 'administrador' and activo and id <> old.id) then
+    raise exception 'Debe quedar al menos un administrador activo';
+  end if;
+  return case when tg_op = 'DELETE' then old else new end;
+end; $$;
+
+create trigger proteger_ultimo_admin
+  before update or delete on public.profiles
+  for each row execute function public.proteger_ultimo_admin();
+
+-- Eliminar un usuario (borra cuenta y autorización). Solo administradores y nunca a
+-- uno mismo; auth.users no es accesible desde el navegador, por eso va en una función.
+create function public.admin_eliminar_usuario(p_id uuid) returns void
+language plpgsql security definer set search_path = public, auth as $$
+declare v_email text;
+begin
+  if not public.is_admin() then raise exception 'No autorizado'; end if;
+  if p_id = auth.uid() then raise exception 'No puedes eliminar tu propia cuenta'; end if;
+  select email into v_email from public.profiles where id = p_id;
+  delete from auth.users where id = p_id;
+  delete from public.invitaciones where email = v_email;
+end; $$;
+
+revoke all on function public.admin_eliminar_usuario(uuid) from public, anon;
+grant execute on function public.admin_eliminar_usuario(uuid) to authenticated;
 
 -- 4. Alta de usuarios: solo correos autorizados -------------------------------
 -- Al crearse una cuenta se busca el correo en invitaciones; si no está, el registro

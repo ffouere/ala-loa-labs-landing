@@ -55,6 +55,13 @@ a{color:inherit}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn.pri:hover{filter:brightness(.94)}
 .btn.sm{min-height:28px;padding:0 10px;font-size:12px}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.buscar{margin-left:auto;background:var(--surface);border:1px solid var(--line2);border-radius:6px;min-height:30px;padding:0 10px;font-size:13px;min-width:0;max-width:100%}
+.acc{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.confirm{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 14px;border:1px solid var(--bad);border-radius:8px;font-size:13px}
+.confirm span{flex:1 1 260px}
+.form.inline{padding:0;flex-wrap:nowrap}
 .menubtn{display:none;width:36px;padding:0;justify-content:center}
 .menubtn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
 .scrim{display:none}
@@ -83,6 +90,7 @@ td select{min-height:30px;font-size:13px}
 .pill{display:inline-flex;font-size:12px;border-radius:999px;padding:1px 9px;border:1px solid var(--line2)}
 .pill.ok{background:var(--cab);border-color:var(--cabl);color:var(--ink)}
 .pill.pe{border-style:dashed;color:var(--muted)}
+.pill.off{border-color:var(--bad);color:var(--bad)}
 .msg{font-size:12px;color:var(--muted);margin:0}
 .line{margin:0;padding:8px 12px;border-radius:6px;font-size:13px;border:1px solid var(--cabl);background:var(--cab);color:var(--ink)}
 .line.err{border-color:var(--bad);color:var(--bad);background:transparent}
@@ -162,7 +170,9 @@ const INTERNOS=[
   {id:'admin',n:'Administración',i:ic('<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>')}
 ];
 
-const estado={perfil:null,modulo:'insp',tab:'emp',datos:null,aviso:null};
+const estado={perfil:null,modulo:'insp',tab:'emp',datos:null,aviso:null,q:'',edit:null,confirmar:null};
+const coincide=(...c)=>{const q=estado.q.trim().toLowerCase();return !q||c.some(x=>String(x||'').toLowerCase().includes(q))};
+const buscador=()=>`<input id="q" class="buscar" type="search" placeholder="Buscar…" aria-label="Buscar" value="${esc(estado.q)}" autocomplete="off">`;
 const esAdmin=()=>!!estado.perfil&&estado.perfil.role==='administrador';
 const permitidos=()=>MODULOS.concat(esAdmin()?INTERNOS:[]);
 
@@ -196,12 +206,14 @@ function dibujarContenido(){
   let h='';
   if(!esAdmin()&&!estado.perfil.empresa_id)h+='<div class="aviso">Tu cuenta aún no tiene una empresa asignada. Escríbenos a <a href="mailto:aloha@alaloa.cl">aloha@alaloa.cl</a>.</div>';
   h+=m.id==='admin'?vistaAdmin():vistaWip(m);
+  const foco=!!document.activeElement&&document.activeElement.id==='q';
   $('#content').innerHTML=h;
+  if(foco){const q=$('#q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
 }
 
 function abrir(id){
   if(!permitidos().some(m=>m.id===id))id='insp';
-  estado.modulo=id;estado.aviso=null;
+  estado.modulo=id;estado.aviso=null;estado.confirmar=null;estado.edit=null;estado.q='';
   history.replaceState(null,'','#'+id);
   $('#app').classList.remove('open');
   dibujarMenu();dibujarContenido();
@@ -218,49 +230,61 @@ function vistaAdmin(){
   const tabs=[['emp','Empresas'],['cor','Correos autorizados'],['usr','Usuarios']];
   let h=`<div class="tabs" role="tablist">${tabs.map(([k,n])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${estado.tab===k}">${n}</button>`).join('')}</div>`;
   if(estado.aviso)h+=`<p class="line${estado.aviso.e?' err':''}" role="status">${esc(estado.aviso.t)}</p>`;
+  if(estado.confirmar)h+=`<div class="confirm" role="alertdialog"><span>${esc(estado.confirmar.texto)}</span><button class="btn sm danger" type="button" data-ok>Confirmar</button><button class="btn sm" type="button" data-cancel>Cancelar</button></div>`;
   if(!estado.datos)return h+(estado.aviso?'':'<p class="msg">Cargando…</p>');
   return h+({emp:vistaEmpresas,cor:vistaCorreos,usr:vistaUsuarios})[estado.tab]();
 }
 
 function vistaEmpresas(){
   const {empresas,perfiles}=estado.datos,pend=pendientes();
-  const filas=empresas.length?empresas.map(e=>`<tr><td>${esc(e.nombre)}</td><td class="num">${perfiles.filter(p=>p.empresa_id===e.id).length}</td><td class="num">${pend.filter(i=>i.empresa_id===e.id).length}</td></tr>`).join(''):'<tr><td colspan="3" class="empty">Aún no hay empresas. Crea la primera.</td></tr>';
+  const lista=empresas.filter(e=>coincide(e.nombre));
+  const filas=lista.length?lista.map(e=>{
+    const us=perfiles.filter(p=>p.empresa_id===e.id).length,pe=pend.filter(i=>i.empresa_id===e.id).length,ed=estado.edit===e.id;
+    const nombre=ed?`<form class="form inline" id="f-renombrar" data-id="${esc(e.id)}"><input name="nombre" required maxlength="80" value="${esc(e.nombre)}" aria-label="Nuevo nombre"><button class="btn sm pri" type="submit">Guardar</button><button class="btn sm" type="button" data-cancel>Cancelar</button></form>`:esc(e.nombre);
+    const acc=ed?'':`<div class="acc"><button class="btn sm" type="button" data-renombrar="${esc(e.id)}">Renombrar</button><button class="btn sm" type="button" data-del-emp="${esc(e.id)}">Eliminar</button></div>`;
+    return `<tr><td>${nombre}</td><td class="num">${us}</td><td class="num">${pe}</td><td>${acc}</td></tr>`;
+  }).join(''):`<tr><td colspan="4" class="empty">${empresas.length?'Sin resultados.':'Aún no hay empresas. Crea la primera.'}</td></tr>`;
   return `<div class="kpis"><div class="kpi"><small>Empresas</small><strong>${empresas.length}</strong></div><div class="kpi"><small>Correos por activar</small><strong>${pend.length}</strong></div><div class="kpi"><small>Usuarios</small><strong>${perfiles.length}</strong></div></div>
   <section class="card"><header><h2>Nueva empresa</h2></header>
     <form class="form" id="f-empresa"><input name="nombre" required maxlength="80" placeholder="Nombre de la empresa" aria-label="Nombre de la empresa" autocomplete="off"><button class="btn pri" type="submit">Crear empresa</button></form></section>
-  <section class="card"><header><h2>Empresas</h2></header><div class="tbl"><table><thead><tr><th>Empresa</th><th class="num">Usuarios</th><th class="num">Correos pendientes</th></tr></thead><tbody>${filas}</tbody></table></div></section>`;
+  <section class="card"><header><h2>Empresas</h2>${buscador()}</header><div class="tbl"><table><thead><tr><th>Empresa</th><th class="num">Usuarios</th><th class="num">Correos pendientes</th><th></th></tr></thead><tbody>${filas}</tbody></table></div></section>`;
 }
 
 function vistaCorreos(){
   const reg=registrados(),inv=estado.datos.invitaciones;
-  const filas=inv.length?inv.map(i=>{
+  const lista=inv.filter(i=>coincide(i.email,i.role==='administrador'?ROLES.administrador:nombreEmpresa(i.empresa_id)));
+  const filas=lista.length?lista.map(i=>{
     const ok=reg.has(i.email);
     const destino=i.role==='administrador'?ROLES.administrador:nombreEmpresa(i.empresa_id);
-    return `<tr><td>${esc(i.email)}</td><td>${esc(destino)}</td><td><span class="pill ${ok?'ok':'pe'}">${ok?'Registrado':'Pendiente'}</span></td><td class="num">${ok?'':`<button class="btn sm" type="button" data-quitar="${esc(i.email)}">Quitar</button>`}</td></tr>`;
-  }).join(''):'<tr><td colspan="4" class="empty">Aún no hay correos autorizados.</td></tr>';
+    const celda=ok?esc(destino):`<select data-inv="${esc(i.email)}" aria-label="Destino de ${esc(i.email)}">${opcionesEmpresa(i.empresa_id,'Administrador (sin empresa)')}</select>`;
+    return `<tr><td>${esc(i.email)}</td><td>${celda}</td><td><span class="pill ${ok?'ok':'pe'}">${ok?'Registrado':'Pendiente'}</span></td><td class="num">${ok?'':`<button class="btn sm" type="button" data-quitar="${esc(i.email)}">Quitar</button>`}</td></tr>`;
+  }).join(''):`<tr><td colspan="4" class="empty">${inv.length?'Sin resultados.':'Aún no hay correos autorizados.'}</td></tr>`;
   return `<section class="card"><header><h2>Autorizar un correo</h2></header>
     <form class="form" id="f-correo"><input name="email" type="email" required maxlength="120" placeholder="correo@empresa.cl" aria-label="Correo a autorizar" autocomplete="off"><select name="destino" aria-label="Empresa o rol">${opcionesEmpresa('','Administrador (sin empresa)')}</select><button class="btn pri" type="submit">Autorizar correo</button></form>
     <p class="msg" style="padding:0 14px 12px">La persona se crea su cuenta desde «Crear cuenta» en la página, usando este mismo correo.</p></section>
-  <section class="card"><header><h2>Correos autorizados</h2></header><div class="tbl"><table><thead><tr><th>Correo</th><th>Empresa</th><th>Estado</th><th></th></tr></thead><tbody>${filas}</tbody></table></div></section>`;
+  <section class="card"><header><h2>Correos autorizados</h2>${buscador()}</header><div class="tbl"><table><thead><tr><th>Correo</th><th>Empresa</th><th>Estado</th><th></th></tr></thead><tbody>${filas}</tbody></table></div></section>`;
 }
 
 function vistaUsuarios(){
   const {perfiles}=estado.datos;
-  const filas=perfiles.length?perfiles.map(p=>{
+  const lista=perfiles.filter(p=>coincide(p.email,nombreEmpresa(p.empresa_id),ROLES[p.role]));
+  const filas=lista.length?lista.map(p=>{
     const propio=p.id===estado.perfil.id;
     const roles=Object.keys(ROLES).map(r=>`<option value="${r}"${r===p.role?' selected':''}>${esc(ROLES[r])}</option>`).join('');
     return `<tr><td>${esc(p.email)}</td>
       <td><select data-perfil="${esc(p.id)}" data-campo="empresa_id" aria-label="Empresa de ${esc(p.email)}">${opcionesEmpresa(p.empresa_id,'Sin empresa')}</select></td>
-      <td><select data-perfil="${esc(p.id)}" data-campo="role" aria-label="Rol de ${esc(p.email)}"${propio?' disabled title="No puedes cambiar tu propio rol"':''}>${roles}</select></td></tr>`;
-  }).join(''):'<tr><td colspan="3" class="empty">Aún no hay usuarios.</td></tr>';
-  return `<section class="card"><header><h2>Usuarios con cuenta</h2></header><div class="tbl"><table><thead><tr><th>Correo</th><th>Empresa</th><th>Rol</th></tr></thead><tbody>${filas}</tbody></table></div></section>`;
+      <td><select data-perfil="${esc(p.id)}" data-campo="role" aria-label="Rol de ${esc(p.email)}"${propio?' disabled title="No puedes cambiar tu propio rol"':''}>${roles}</select></td>
+      <td><span class="pill ${p.activo?'ok':'off'}">${p.activo?'Activo':'Desactivado'}</span></td>
+      <td><div class="acc"><button class="btn sm" type="button" data-toggle="${esc(p.id)}"${propio?' disabled title="No puedes actuar sobre tu propia cuenta"':''}>${p.activo?'Desactivar':'Reactivar'}</button><button class="btn sm" type="button" data-del-usr="${esc(p.id)}"${propio?' disabled title="No puedes actuar sobre tu propia cuenta"':''}>Eliminar</button></div></td></tr>`;
+  }).join(''):`<tr><td colspan="5" class="empty">${perfiles.length?'Sin resultados.':'Aún no hay usuarios.'}</td></tr>`;
+  return `<section class="card"><header><h2>Usuarios con cuenta</h2>${buscador()}</header><div class="tbl"><table><thead><tr><th>Correo</th><th>Empresa</th><th>Rol</th><th>Estado</th><th></th></tr></thead><tbody>${filas}</tbody></table></div></section>`;
 }
 
 async function recargarAdmin(){
   const [e,i,p]=await Promise.all([
     sb.from('empresas').select('id,nombre').order('nombre'),
     sb.from('invitaciones').select('email,empresa_id,role,created_at').order('created_at',{ascending:false}),
-    sb.from('profiles').select('id,email,role,empresa_id').order('email')
+    sb.from('profiles').select('id,email,role,empresa_id,activo').order('email')
   ]);
   const fallo=e.error||i.error||p.error;
   if(fallo)estado.aviso={t:'No se pudieron cargar los datos: '+fallo.message,e:true};
@@ -294,23 +318,67 @@ async function guardarPerfil(sel){
   await terminar(error,'Cambios guardados.');
 }
 
+const pedir=(texto,fn)=>{estado.confirmar={texto,fn};dibujarContenido()};
+async function renombrarEmpresa(f){
+  const {error}=await sb.from('empresas').update({nombre:f.nombre.value.trim()}).eq('id',f.dataset.id);
+  if(!error)estado.edit=null;
+  await terminar(error,'Empresa renombrada.','Ya existe una empresa con ese nombre.');
+}
+function pedirEliminarEmpresa(id){
+  const e=estado.datos.empresas.find(x=>x.id===id);
+  const us=estado.datos.perfiles.filter(p=>p.empresa_id===id).length,pe=pendientes().filter(i=>i.empresa_id===id).length;
+  pedir(`Eliminar «${e.nombre}»: ${us} usuario(s) quedarán sin empresa y se quitarán ${pe} correo(s) pendiente(s).`,
+    async()=>{const {error}=await sb.from('empresas').delete().eq('id',id);await terminar(error,'Empresa eliminada.')});
+}
+async function cambiarInvitacion(sel){
+  const d=sel.value;
+  const {error}=await sb.from('invitaciones').update({empresa_id:d||null,role:d?'empresa':'administrador'}).eq('email',sel.dataset.inv);
+  await terminar(error,'Correo actualizado.');
+}
+async function fijarActivo(id,activo){
+  const {error}=await sb.from('profiles').update({activo}).eq('id',id);
+  await terminar(error,activo?'Usuario reactivado.':'Usuario desactivado.');
+}
+function alternarActivo(id){
+  const p=estado.datos.perfiles.find(x=>x.id===id);
+  if(p.activo)pedir(`Desactivar a ${p.email}: no podrá entrar hasta que lo reactives.`,()=>fijarActivo(id,false));
+  else fijarActivo(id,true);
+}
+function pedirEliminarUsuario(id){
+  const p=estado.datos.perfiles.find(x=>x.id===id);
+  pedir(`Eliminar a ${p.email}: se borra su cuenta y su autorización. No se puede deshacer.`,
+    async()=>{const {error}=await sb.rpc('admin_eliminar_usuario',{p_id:id});await terminar(error,'Usuario eliminado.')});
+}
+
 /* ---------- Eventos ---------- */
 document.addEventListener('click',e=>{
   const mod=e.target.closest('[data-m]');
   if(mod){abrir(mod.dataset.m);return}
-  const t=e.target.closest('[data-tab],[data-quitar]');
+  const t=e.target.closest('[data-tab],[data-quitar],[data-renombrar],[data-del-emp],[data-toggle],[data-del-usr],[data-ok],[data-cancel]');
   if(!t)return;
-  if(t.dataset.tab){estado.tab=t.dataset.tab;estado.aviso=null;dibujarContenido();return}
+  if(t.dataset.tab){Object.assign(estado,{tab:t.dataset.tab,aviso:null,q:'',edit:null,confirmar:null});dibujarContenido();return}
+  if('ok' in t.dataset){const c=estado.confirmar;estado.confirmar=null;if(c)c.fn();return}
+  if('cancel' in t.dataset){estado.confirmar=null;estado.edit=null;dibujarContenido();return}
+  if(t.dataset.renombrar){estado.edit=t.dataset.renombrar;estado.aviso=null;dibujarContenido();return}
+  if(t.dataset.delEmp){pedirEliminarEmpresa(t.dataset.delEmp);return}
+  if(t.dataset.toggle){alternarActivo(t.dataset.toggle);return}
+  if(t.dataset.delUsr){pedirEliminarUsuario(t.dataset.delUsr);return}
   quitarCorreo(t.dataset.quitar);
 });
 $('#content').addEventListener('submit',e=>{
   e.preventDefault();
   if(e.target.id==='f-empresa')crearEmpresa(e.target);
   else if(e.target.id==='f-correo')autorizarCorreo(e.target);
+  else if(e.target.id==='f-renombrar')renombrarEmpresa(e.target);
 });
 $('#content').addEventListener('change',e=>{
   const s=e.target.closest('select[data-perfil]');
-  if(s)guardarPerfil(s);
+  if(s){guardarPerfil(s);return}
+  const i=e.target.closest('select[data-inv]');
+  if(i)cambiarInvitacion(i);
+});
+$('#content').addEventListener('input',e=>{
+  if(e.target.id==='q'){estado.q=e.target.value;dibujarContenido()}
 });
 $('#sideBtn').addEventListener('click',()=>$('#app').classList.toggle('open'));
 $('#scrim').addEventListener('click',()=>$('#app').classList.remove('open'));
@@ -319,11 +387,11 @@ $('#salir').addEventListener('click',cerrarSesion);
 sb.auth.onAuthStateChange(evento=>{if(evento==='SIGNED_OUT')location.replace('index.html')});
 
 /* ---------- Arranque ---------- */
-function sinPerfil(email){
+function bloqueo(texto){
   const g=$('#gate');
   g.textContent='';
   const p=document.createElement('p');
-  p.textContent='No encontramos un perfil para '+email+'. Escríbenos a aloha@alaloa.cl.';
+  p.textContent=texto;
   const b=document.createElement('button');
   b.className='btn';b.type='button';b.textContent='Salir';b.addEventListener('click',cerrarSesion);
   g.append(p,b);
@@ -331,8 +399,9 @@ function sinPerfil(email){
 async function iniciar(){
   const {data:{session}}=await sb.auth.getSession();
   if(!session){location.replace('index.html');return}
-  const {data,error}=await sb.from('profiles').select('id,email,role,empresa_id,empresas(nombre)').eq('id',session.user.id).single();
-  if(error||!data){sinPerfil(session.user.email);return}
+  const {data,error}=await sb.from('profiles').select('id,email,role,empresa_id,activo,empresas(nombre)').eq('id',session.user.id).single();
+  if(error||!data){bloqueo('No encontramos un perfil para '+session.user.email+'. Escríbenos a aloha@alaloa.cl.');return}
+  if(!data.activo){bloqueo('Tu cuenta está desactivada. Escríbenos a aloha@alaloa.cl.');return}
   estado.perfil=data;
   $('#gate').hidden=true;$('#app').hidden=false;
   dibujarCabecera();
