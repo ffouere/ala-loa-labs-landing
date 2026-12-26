@@ -101,6 +101,36 @@ end; $$;
 revoke all on function public.admin_eliminar_usuario(uuid) from public, anon;
 grant execute on function public.admin_eliminar_usuario(uuid) to authenticated;
 
+-- 3e. Bitácora de acciones (solo la leen los administradores) -----------------------
+-- Los triggers escriben con security definer; nadie puede insertar ni borrar desde la API.
+create table public.auditoria (
+  id bigint generated always as identity primary key,
+  creado timestamptz not null default now(),
+  actor_id uuid, actor_email text,
+  accion text not null, tabla text not null, detalle jsonb
+);
+alter table public.auditoria enable row level security;
+create policy "admin lee auditoria" on public.auditoria for select using (public.is_admin());
+revoke all on public.auditoria from anon, authenticated;
+grant select on public.auditoria to authenticated;
+
+create function public.registrar_auditoria() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare v_email text;
+begin
+  select email into v_email from public.profiles where id = auth.uid();
+  insert into public.auditoria (actor_id, actor_email, accion, tabla, detalle)
+  values (auth.uid(), v_email, tg_op, tg_table_name,
+    case when tg_op = 'UPDATE' then jsonb_build_object('antes', to_jsonb(old), 'despues', to_jsonb(new))
+         when tg_op = 'DELETE' then to_jsonb(old) else to_jsonb(new) end);
+  return coalesce(new, old);
+end; $$;
+revoke execute on function public.registrar_auditoria() from public, anon, authenticated;
+
+create trigger aud_empresas      after insert or update or delete on public.empresas      for each row execute function public.registrar_auditoria();
+create trigger aud_invitaciones  after insert or update or delete on public.invitaciones  for each row execute function public.registrar_auditoria();
+create trigger aud_profiles      after insert or update or delete on public.profiles      for each row execute function public.registrar_auditoria();
+
 -- 3d. Permisos de ejecución de las funciones --------------------------------------
 -- Las funciones SECURITY DEFINER no deben ser llamables por anon. Las dos de apoyo a
 -- RLS y la de eliminar usuarios las usa un usuario con sesión; los triggers, nadie.

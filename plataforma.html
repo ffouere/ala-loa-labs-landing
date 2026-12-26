@@ -238,12 +238,27 @@ const nombreEmpresa=id=>{const e=estado.datos.empresas.find(x=>x.id===id);return
 const opcionesEmpresa=(sel,vacio)=>`<option value=""${!sel?' selected':''}>${esc(vacio)}</option>`+estado.datos.empresas.map(e=>`<option value="${esc(e.id)}"${e.id===sel?' selected':''}>${esc(e.nombre)}</option>`).join('');
 
 function vistaAdmin(){
-  const tabs=[['emp','Empresas'],['cor','Correos autorizados'],['usr','Usuarios']];
+  const tabs=[['emp','Empresas'],['cor','Correos autorizados'],['usr','Usuarios'],['act','Actividad']];
   let h=`<div class="tabs" role="tablist">${tabs.map(([k,n])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${estado.tab===k}">${n}</button>`).join('')}</div>`;
   if(estado.aviso)h+=`<p class="line${estado.aviso.e?' err':''}" role="status">${esc(estado.aviso.t)}</p>`;
   if(estado.confirmar)h+=`<div class="confirm" role="alertdialog"><span>${esc(estado.confirmar.texto)}</span><button class="btn sm danger" type="button" data-ok>Confirmar</button><button class="btn sm" type="button" data-cancel>Cancelar</button></div>`;
   if(!estado.datos)return h+(estado.aviso?'':'<p class="msg">Cargando…</p>');
-  return h+({emp:vistaEmpresas,cor:vistaCorreos,usr:vistaUsuarios})[estado.tab]();
+  return h+({emp:vistaEmpresas,cor:vistaCorreos,usr:vistaUsuarios,act:vistaActividad})[estado.tab]();
+}
+
+const ACCION={INSERT:'Creó',UPDATE:'Modificó',DELETE:'Eliminó'};
+const TABLA={empresas:'una empresa',invitaciones:'un correo autorizado',profiles:'un usuario'};
+const CAMPO={role:'rol',empresa_id:'empresa',activo:'estado'};
+function resumenAud(a){
+  const d=a.detalle||{},n=a.accion==='UPDATE'?(d.despues||{}):d,objetivo=n.nombre||n.email||'';
+  if(a.accion!=='UPDATE'||a.tabla!=='profiles')return objetivo;
+  const cambios=Object.keys(CAMPO).filter(k=>(d.antes||{})[k]!==(d.despues||{})[k]).map(k=>k==='activo'?(d.despues.activo?'reactivado':'desactivado'):'cambió '+CAMPO[k]);
+  return objetivo+(cambios.length?' ('+cambios.join(', ')+')':'');
+}
+function vistaActividad(){
+  const lista=(estado.datos.auditoria||[]).filter(a=>coincide(a.actor_email,a.tabla,resumenAud(a)));
+  const filas=lista.length?lista.map(a=>`<tr><td>${esc(new Date(a.creado).toLocaleString('es-CL'))}</td><td>${esc(a.actor_email||'Sistema')}</td><td>${esc((ACCION[a.accion]||a.accion)+' '+(TABLA[a.tabla]||a.tabla))}</td><td>${esc(resumenAud(a))}</td></tr>`).join(''):`<tr><td colspan="4" class="empty">${(estado.datos.auditoria||[]).length?'Sin resultados.':'Aún no hay actividad registrada.'}</td></tr>`;
+  return `<section class="card"><header><h2>Actividad reciente</h2>${buscador()}</header><div class="tbl"><table><thead><tr><th>Fecha</th><th>Quién</th><th>Acción</th><th>Detalle</th></tr></thead><tbody>${filas}</tbody></table></div><p class="msg" style="padding:0 14px 12px">Se muestran las últimas 100 acciones.</p></section>`;
 }
 
 function vistaEmpresas(){
@@ -292,14 +307,15 @@ function vistaUsuarios(){
 }
 
 async function recargarAdmin(){
-  const [e,i,p]=await Promise.all([
+  const [e,i,p,a]=await Promise.all([
     sb.from('empresas').select('id,nombre').order('nombre'),
     sb.from('invitaciones').select('email,empresa_id,role,created_at').order('created_at',{ascending:false}),
-    sb.from('profiles').select('id,email,role,empresa_id,activo').order('email')
+    sb.from('profiles').select('id,email,role,empresa_id,activo').order('email'),
+    sb.from('auditoria').select('id,creado,actor_email,accion,tabla,detalle').order('creado',{ascending:false}).limit(100)
   ]);
-  const fallo=e.error||i.error||p.error;
+  const fallo=e.error||i.error||p.error||a.error;
   if(fallo)estado.aviso={t:'No se pudieron cargar los datos: '+fallo.message,e:true};
-  else estado.datos={empresas:e.data,invitaciones:i.data,perfiles:p.data};
+  else estado.datos={empresas:e.data,invitaciones:i.data,perfiles:p.data,auditoria:a.data};
   if(estado.modulo==='admin')dibujarContenido();
 }
 
