@@ -360,8 +360,6 @@ async function submitAuth(){
     if(data.session){const b=document.getElementById('bnav');b.textContent='Mi plataforma';b.onclick=()=>{location.href='plataforma.html'}}
   }catch(e){}
 })();
-document.getElementById('moverlay').addEventListener('click',e=>{if(e.target===e.currentTarget)closeM()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
 
 // ── Intro "Inteligencia Vial" ─────────────────────────────────────────
 (function(){
