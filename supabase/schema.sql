@@ -36,8 +36,10 @@ alter table public.invitaciones enable row level security;
 
 create function public.is_admin() returns boolean
 language sql security definer set search_path = public stable as $$
+  -- Un administrador cuenta como tal solo si su sesión pasó el segundo factor (aal2).
   select exists (select 1 from public.profiles
-                 where id = auth.uid() and role = 'administrador' and activo);
+                 where id = auth.uid() and role = 'administrador' and activo)
+     and coalesce(auth.jwt() ->> 'aal', 'aal1') = 'aal2';
 $$;
 
 create function public.current_empresa_id() returns uuid
