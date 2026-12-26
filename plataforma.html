@@ -29,6 +29,10 @@ a{color:inherit}
 
 .gate{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:12px;color:var(--muted);text-align:center;padding:24px}
 .gate .btn{color:var(--ink)}
+.gate input,.seg input{background:var(--surface);border:1px solid var(--line2);border-radius:6px;min-height:36px;padding:0 10px;width:160px;max-width:100%;text-align:center;letter-spacing:.2em;font-size:16px}
+.seg{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.seg img{background:#fff;padding:8px;border-radius:8px;max-width:100%;height:auto}
+.seg code{word-break:break-all;background:var(--surface2);padding:4px 8px;border-radius:6px}
 
 .app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
 .side{position:sticky;top:0;height:100vh;overflow:auto;background:#16282A;color:#E6F0EE;display:flex;flex-direction:column;gap:4px;padding:14px 10px calc(14px + env(safe-area-inset-bottom,0px));border-right:1px solid #2E504E;z-index:60}
@@ -94,6 +98,7 @@ td select{min-height:30px;font-size:13px}
 .msg{font-size:12px;color:var(--muted);margin:0}
 .line{margin:0;padding:8px 12px;border-radius:6px;font-size:13px;border:1px solid var(--cabl);background:var(--cab);color:var(--ink)}
 .line.err{border-color:var(--bad);color:var(--bad);background:transparent}
+.line:empty{display:none}
 .aviso{padding:10px 14px;border-radius:8px;border:1px solid var(--warn);color:var(--ink);font-size:13px}
 .empty{color:var(--muted);text-align:center;padding:18px 14px}
 
@@ -132,6 +137,7 @@ td select{min-height:30px;font-size:13px}
       <nav id="intLinks" aria-label="Módulos internos"></nav>
     </div>
     <div class="sfoot">
+      <nav id="segNav" aria-label="Seguridad de la cuenta"></nav>
       <a class="mod" href="mailto:aloha@alaloa.cl" aria-label="Contáctanos: aloha@alaloa.cl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg><span class="t">Contáctanos<small>aloha@alaloa.cl</small></span></a>
     </div>
   </aside>
@@ -170,11 +176,13 @@ const INTERNOS=[
   {id:'admin',n:'Administración',i:ic('<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>')}
 ];
 
-const estado={perfil:null,modulo:'insp',tab:'emp',datos:null,aviso:null,q:'',edit:null,confirmar:null};
+const SEGURIDAD={id:'seg',n:'Seguridad',i:ic('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>')};
+
+const estado={perfil:null,modulo:'insp',tab:'emp',datos:null,aviso:null,q:'',edit:null,confirmar:null,mfaActivo:false};
 const coincide=(...c)=>{const q=estado.q.trim().toLowerCase();return !q||c.some(x=>String(x||'').toLowerCase().includes(q))};
 const buscador=()=>`<input id="q" class="buscar" type="search" placeholder="Buscar…" aria-label="Buscar" value="${esc(estado.q)}" autocomplete="off">`;
 const esAdmin=()=>!!estado.perfil&&estado.perfil.role==='administrador';
-const permitidos=()=>MODULOS.concat(esAdmin()?INTERNOS:[]);
+const permitidos=()=>MODULOS.concat(esAdmin()?INTERNOS:[],[SEGURIDAD]);
 
 /* ---------- Menú y cabecera ---------- */
 function botonModulo(m){
@@ -185,6 +193,7 @@ function dibujarMenu(){
   $('#modNav').innerHTML=MODULOS.map(botonModulo).join('');
   $('#intNav').hidden=!esAdmin();
   $('#intLinks').innerHTML=esAdmin()?INTERNOS.map(botonModulo).join(''):'';
+  $('#segNav').innerHTML=botonModulo(SEGURIDAD);
 }
 function dibujarCabecera(){
   const p=estado.perfil;
@@ -202,12 +211,14 @@ function vistaWip(m){
 function dibujarContenido(){
   const m=permitidos().find(x=>x.id===estado.modulo);
   $('#modTitle').textContent=m.n;
-  $('#modSub').textContent=m.id==='admin'?'Empresas, correos autorizados y usuarios':'Plataforma Ala Loa Labs';
+  $('#modSub').textContent=m.id==='admin'?'Empresas, correos autorizados y usuarios':m.id==='seg'?'Protege el acceso a tu cuenta':'Plataforma Ala Loa Labs';
   let h='';
   if(!esAdmin()&&!estado.perfil.empresa_id)h+='<div class="aviso">Tu cuenta aún no tiene una empresa asignada. Escríbenos a <a href="mailto:aloha@alaloa.cl">aloha@alaloa.cl</a>.</div>';
-  h+=m.id==='admin'?vistaAdmin():vistaWip(m);
+  if(esAdmin()&&!estado.mfaActivo&&m.id!=='seg')h+='<div class="aviso">Activa la verificación en dos pasos: será obligatoria para administradores. <a href="#seg" data-m="seg">Ir a Seguridad</a></div>';
+  h+=m.id==='admin'?vistaAdmin():m.id==='seg'?'<div id="seg" class="wb seg"></div>':vistaWip(m);
   const foco=!!document.activeElement&&document.activeElement.id==='q';
   $('#content').innerHTML=h;
+  if(m.id==='seg')dibujarSeguridad($('#seg'));
   if(foco){const q=$('#q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
 }
 
@@ -350,10 +361,70 @@ function pedirEliminarUsuario(id){
     async()=>{const {error}=await sb.rpc('admin_eliminar_usuario',{p_id:id});await terminar(error,'Usuario eliminado.')});
 }
 
+/* ---------- Verificación en dos pasos (TOTP) ---------- */
+const mfa=sb.auth.mfa;
+function crear(tag,clase,texto){const x=document.createElement(tag);if(clase)x.className=clase;if(texto)x.textContent=texto;return x}
+function campoCodigo(){
+  const i=crear('input');i.inputMode='numeric';i.maxLength=6;i.autocomplete='one-time-code';i.placeholder='123456';
+  i.setAttribute('aria-label','Código de 6 dígitos');return i;
+}
+async function dibujarSeguridad(caja){
+  caja.textContent='';
+  const {data,error}=await mfa.listFactors();
+  if(error){caja.append(crear('p','line err','No pudimos leer tu configuración de seguridad.'));return}
+  const f=(data.totp||[]).find(x=>x.status==='verified');
+  caja.append(crear('b','','Verificación en dos pasos'));
+  if(f){
+    caja.append(crear('span','msg','Activa. Se te pedirá un código de tu app autenticadora al ingresar.'));
+    if(esAdmin())caja.append(crear('span','msg','Es obligatoria para administradores.'));
+    else{
+      const b=crear('button','btn sm','Desactivar');b.type='button';
+      b.onclick=async()=>{const {error}=await mfa.unenroll({factorId:f.id});if(!error)estado.mfaActivo=false;dibujarSeguridad(caja)};
+      caja.append(b);
+    }
+  }else{
+    caja.append(crear('span','msg','Protege tu cuenta con un código de tu celular, además de la contraseña.'));
+    const b=crear('button','btn pri','Activar');b.type='button';b.onclick=()=>iniciarEnrolamiento(caja);caja.append(b);
+  }
+}
+async function iniciarEnrolamiento(caja){
+  const {data:l}=await mfa.listFactors();
+  for(const x of (l&&l.all)||[])if(x.status!=='verified')await mfa.unenroll({factorId:x.id});
+  const {data,error}=await mfa.enroll({factorType:'totp',friendlyName:'Alaloa'});
+  if(error){caja.append(crear('p','line err','No pudimos iniciar la activación. Intenta de nuevo.'));return}
+  caja.textContent='';
+  const qr=new Image();qr.alt='Código QR para tu app autenticadora';qr.width=180;qr.height=180;qr.src=data.totp.qr_code;
+  const inp=campoCodigo(),ok=crear('button','btn pri','Confirmar'),err=crear('p','line err');ok.type='button';
+  ok.onclick=async()=>{
+    const {error}=await mfa.challengeAndVerify({factorId:data.id,code:inp.value.trim()});
+    if(error){err.textContent='Código incorrecto o vencido.';return}
+    estado.mfaActivo=true;dibujarContenido();dibujarMenu();
+  };
+  caja.append(crear('b','','Escanea el QR con tu app autenticadora'),qr,
+    crear('span','msg','Si no puedes escanear, escribe esta clave en la app. Guárdala en un lugar seguro: sirve para recuperar el acceso.'),
+    crear('code','',data.totp.secret),inp,ok,err);
+}
+async function pedirCodigo(){
+  const {data}=await mfa.listFactors();
+  const f=((data&&data.totp)||[]).find(x=>x.status==='verified');
+  if(!f){bloqueo('No pudimos leer tu verificación en dos pasos. Escríbenos a aloha@alaloa.cl.');return}
+  const g=$('#gate');g.textContent='';
+  const inp=campoCodigo(),ok=crear('button','btn pri','Verificar'),err=crear('p'),salir=crear('button','btn','Salir');
+  ok.type=salir.type='button';
+  const enviar=async()=>{
+    const {error}=await mfa.challengeAndVerify({factorId:f.id,code:inp.value.trim()});
+    if(error){err.textContent='Código incorrecto o vencido.';return}
+    iniciar();
+  };
+  ok.onclick=enviar;inp.onkeydown=e=>{if(e.key==='Enter')enviar()};salir.onclick=cerrarSesion;
+  g.append(crear('p','','Ingresa el código de 6 dígitos de tu app autenticadora.'),inp,ok,err,salir);
+  inp.focus();
+}
+
 /* ---------- Eventos ---------- */
 document.addEventListener('click',e=>{
   const mod=e.target.closest('[data-m]');
-  if(mod){abrir(mod.dataset.m);return}
+  if(mod){e.preventDefault();abrir(mod.dataset.m);return}
   const t=e.target.closest('[data-tab],[data-quitar],[data-renombrar],[data-del-emp],[data-toggle],[data-del-usr],[data-ok],[data-cancel]');
   if(!t)return;
   if(t.dataset.tab){Object.assign(estado,{tab:t.dataset.tab,aviso:null,q:'',edit:null,confirmar:null});dibujarContenido();return}
@@ -402,6 +473,9 @@ async function iniciar(){
   const {data,error}=await sb.from('profiles').select('id,email,role,empresa_id,activo,empresas(nombre)').eq('id',session.user.id).single();
   if(error||!data){bloqueo('No encontramos un perfil para '+session.user.email+'. Escríbenos a aloha@alaloa.cl.');return}
   if(!data.activo){bloqueo('Tu cuenta está desactivada. Escríbenos a aloha@alaloa.cl.');return}
+  const {data:nv}=await mfa.getAuthenticatorAssuranceLevel();
+  if(nv&&nv.nextLevel==='aal2'&&nv.currentLevel!=='aal2'){pedirCodigo();return}
+  estado.mfaActivo=!!nv&&nv.nextLevel==='aal2';
   estado.perfil=data;
   $('#gate').hidden=true;$('#app').hidden=false;
   dibujarCabecera();
