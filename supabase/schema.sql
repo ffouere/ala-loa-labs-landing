@@ -101,6 +101,16 @@ end; $$;
 revoke all on function public.admin_eliminar_usuario(uuid) from public, anon;
 grant execute on function public.admin_eliminar_usuario(uuid) to authenticated;
 
+-- 3d. Permisos de ejecución de las funciones --------------------------------------
+-- Las funciones SECURITY DEFINER no deben ser llamables por anon. Las dos de apoyo a
+-- RLS y la de eliminar usuarios las usa un usuario con sesión; los triggers, nadie.
+revoke execute on function public.is_admin(), public.current_empresa_id(),
+  public.proteger_ultimo_admin(), public.admin_eliminar_usuario(uuid)
+  from public, anon, authenticated;
+grant execute on function public.is_admin(), public.current_empresa_id(),
+  public.admin_eliminar_usuario(uuid) to authenticated;
+-- (handle_new_user se crea en la sección 4: allí se le quitan los permisos.)
+
 -- 4. Alta de usuarios: solo correos autorizados -------------------------------
 -- Al crearse una cuenta se busca el correo en invitaciones; si no está, el registro
 -- se rechaza. El rol y la empresa salen de la invitación, nunca del usuario.
@@ -118,6 +128,8 @@ begin
   return new;
 end;
 $$;
+
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
 
 create trigger on_auth_user_created
   after insert on auth.users
