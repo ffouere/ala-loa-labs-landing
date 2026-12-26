@@ -272,7 +272,7 @@ footer p{font-family:var(--fm);font-size:.66rem;letter-spacing:.07em;color:var(-
       <div class="fg"><label for="me">Correo electrónico</label><input type="email" id="me" placeholder="tu@empresa.cl" autocomplete="email" oninput="clearE()"></div>
       <div class="fg"><label for="mp">Contraseña</label><input type="password" id="mp" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')submitAuth()"></div>
       <div class="fg" id="fg-mp2" hidden><label for="mp2">Repite la contraseña</label><input type="password" id="mp2" placeholder="••••••••" autocomplete="new-password" onkeydown="if(event.key==='Enter')submitAuth()"></div>
-      <p class="mfoot" id="mhint" hidden>Usa el correo que Ala Loa Labs autorizó para tu empresa. La contraseña debe tener al menos 8 caracteres.</p>
+      <p class="mfoot" id="mhint" hidden>Usa el correo que Ala Loa Labs autorizó para tu empresa. La contraseña debe tener al menos 10 caracteres, con mayúscula, minúscula y número.</p>
       <p class="merr" id="merr" role="alert"></p>
     </div>
     <button class="blogin" id="blogin" onclick="submitAuth()">Ingresar</button>
@@ -329,6 +329,7 @@ function authMessage(err,signup){
   if(m.includes('invalid login'))return 'Correo o contraseña incorrectos.';
   if(m.includes('email not confirmed'))return 'Confirma tu correo antes de ingresar.';
   if(m.includes('rate limit'))return 'Demasiados intentos. Espera unos minutos e intenta de nuevo.';
+  if(m.includes('password'))return 'La contraseña no cumple los requisitos: 10 caracteres, con mayúscula, minúscula y número.';
   return 'No pudimos completar la acción. Intenta de nuevo.';
 }
 async function submitAuth(){
@@ -336,7 +337,7 @@ async function submitAuth(){
   const btn=document.getElementById('blogin'),signup=authMode==='signup';
   if(!em||!pw){showE('Ingresa tu correo y contraseña.');return}
   if(signup){
-    if(pw.length<8){showE('La contraseña debe tener al menos 8 caracteres.');return}
+    if(pw.length<10||!/[a-z]/.test(pw)||!/[A-Z]/.test(pw)||!/\d/.test(pw)){showE('La contraseña debe tener al menos 10 caracteres, con mayúscula, minúscula y número.');return}
     if(pw!==document.getElementById('mp2').value){showE('Las contraseñas no coinciden.');return}
   }
   btn.textContent='VERIFICANDO…';btn.disabled=true;
