@@ -342,7 +342,7 @@ async function submitAuth(){
   btn.textContent='VERIFICANDO…';btn.disabled=true;
   try{
     if(signup){
-      const {error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:new URL('plataforma.html',location.href).href}});
+      const {error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:'https://alaloa.cl/plataforma.html'}});
       if(error)throw error;
       showE('Te enviamos un correo para confirmar tu cuenta. Revísalo y luego ingresa.',true);
     }else{
