@@ -1,0 +1,85 @@
+-- Ala Loa Labs · esquema de Supabase (roles, empresas y correos autorizados)
+-- Ejecutar completo, una sola vez, en Supabase → SQL Editor → New query → Run.
+
+-- 1. Roles y tablas ---------------------------------------------------------
+
+create type public.app_role as enum ('administrador', 'empresa');
+
+create table public.empresas (
+  id         uuid primary key default gen_random_uuid(),
+  nombre     text not null unique,
+  created_at timestamptz not null default now()
+);
+
+create table public.profiles (
+  id         uuid primary key references auth.users (id) on delete cascade,
+  email      text not null,
+  role       public.app_role not null default 'empresa',
+  empresa_id uuid references public.empresas (id) on delete set null,
+  created_at timestamptz not null default now()
+);
+
+create table public.invitaciones (
+  email      text primary key check (email = lower(email)),
+  empresa_id uuid references public.empresas (id) on delete cascade,
+  role       public.app_role not null default 'empresa',
+  created_at timestamptz not null default now(),
+  check (role = 'administrador' or empresa_id is not null)
+);
+
+alter table public.empresas     enable row level security;
+alter table public.profiles     enable row level security;
+alter table public.invitaciones enable row level security;
+
+-- 2. Funciones auxiliares (security definer para evitar recursión en RLS) -----
+
+create function public.is_admin() returns boolean
+language sql security definer set search_path = public stable as $$
+  select exists (select 1 from public.profiles where id = auth.uid() and role = 'administrador');
+$$;
+
+create function public.current_empresa_id() returns uuid
+language sql security definer set search_path = public stable as $$
+  select empresa_id from public.profiles where id = auth.uid();
+$$;
+
+-- 3. Políticas de acceso -----------------------------------------------------
+-- No existe política de INSERT/DELETE en profiles ni de UPDATE para el propio
+-- usuario: nadie puede cambiarse el rol ni la empresa a sí mismo.
+
+create policy "leer perfil propio"       on public.profiles for select using (auth.uid() = id);
+create policy "admin lee perfiles"       on public.profiles for select using (public.is_admin());
+create policy "admin edita perfiles"     on public.profiles for update using (public.is_admin()) with check (public.is_admin());
+
+create policy "admin gestiona empresas"  on public.empresas for all using (public.is_admin()) with check (public.is_admin());
+create policy "empresa ve la suya"       on public.empresas for select using (id = public.current_empresa_id());
+
+create policy "admin gestiona invitaciones" on public.invitaciones for all using (public.is_admin()) with check (public.is_admin());
+
+-- 4. Alta de usuarios: solo correos autorizados -------------------------------
+-- Al crearse una cuenta se busca el correo en invitaciones; si no está, el registro
+-- se rechaza. El rol y la empresa salen de la invitación, nunca del usuario.
+
+create function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare inv public.invitaciones;
+begin
+  select * into inv from public.invitaciones where email = lower(new.email);
+  if not found then
+    raise exception 'Correo no autorizado';
+  end if;
+  insert into public.profiles (id, email, role, empresa_id)
+  values (new.id, lower(new.email), inv.role, inv.empresa_id);
+  return new;
+end;
+$$;
+
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- 5. Primer administrador -----------------------------------------------------
+-- Autoriza tu correo como administrador y luego crea la cuenta desde "Crear cuenta"
+-- en la página (descomenta y cambia el correo):
+--
+-- insert into public.invitaciones (email, role) values ('tu@correo.cl', 'administrador');

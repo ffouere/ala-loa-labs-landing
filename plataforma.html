@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Plataforma · Ala Loa Labs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{
+  --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --bg:#F6FAF9;--surface:#fff;--surface2:#EEF4F2;--line:#D9E3E0;--line2:#B7C9C4;
+  --ink:#16282A;--ink2:#28423F;--muted:#5B6B68;--accent:#2C6A62;--accent-ink:#fff;--hl:#E57477;
+  --cab:#E1EFEC;--cabl:#ABD3CC;--bad:#C8474C;--good:#2C8A6A;--warn:#8F7A30;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#16282A;--surface:#1E3638;--surface2:#22403F;--line:#2E504E;--line2:#44686A;
+  --ink:#F2F7F6;--ink2:#C9DAD6;--muted:#A9C0BC;--accent:#ABD3CC;--accent-ink:#16282A;
+  --cab:#2A4C4C;--cabl:#44686A;--bad:#F2807F;--good:#5CC49A;--warn:#E2B43C;
+  color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.gate{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:12px;color:var(--muted);text-align:center;padding:24px}
+.gate .btn{color:var(--ink)}
+
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow:auto;background:#16282A;color:#E6F0EE;display:flex;flex-direction:column;gap:4px;padding:14px 10px calc(14px + env(safe-area-inset-bottom,0px));border-right:1px solid #2E504E;z-index:60}
+.sbrand{padding:2px 4px 12px;margin-bottom:6px;border-bottom:1px solid rgba(171,211,204,.2)}
+.sbrand svg{width:100%;height:auto;display:block}
+.slbl{font-size:12px;color:#A9C0BC;padding:8px 10px 4px}
+.mod{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:inherit;text-align:left;padding:9px 10px;border-radius:8px;min-height:44px;font-size:14px;line-height:1.25;text-decoration:none}
+.mod svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mod:hover{background:rgba(171,211,204,.14)}
+.mod[aria-current="page"]{background:#ABD3CC;color:#16282A;font-weight:600}
+.mod .t{flex:1;min-width:0}
+.mod .tg{font-size:11px;border:1px dashed currentColor;border-radius:4px;padding:0 5px;opacity:.85}
+.sfoot{margin-top:auto;padding-top:8px}
+.sfoot small{display:block;color:#ABD3CC;font-size:12px}
+
+.main{min-width:0;display:flex;flex-direction:column;gap:14px;padding:12px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;min-height:48px}
+.brand{display:flex;gap:12px;align-items:center;min-width:0}
+.brand h1{font:400 20px/1.2 "Georgia Pro",Georgia,"Times New Roman",serif;margin:0}
+.brand p{margin:0;color:var(--muted);font-size:12px}
+.user{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--ink2)}
+.btn{background:var(--surface);border:1px solid var(--line2);border-radius:6px;min-height:36px;padding:0 12px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--surface2)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.pri:hover{filter:brightness(.94)}
+.btn.sm{min-height:28px;padding:0 10px;font-size:12px}
+.menubtn{display:none;width:36px;padding:0;justify-content:center}
+.menubtn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.scrim{display:none}
+
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--hl);flex-wrap:wrap}
+.tabs button{border:0;background:none;padding:0 14px;min-height:38px;font-weight:500;color:var(--muted);border-radius:6px 6px 0 0}
+.tabs button[aria-selected="true"]{background:var(--hl);color:#fff;font-weight:600}
+.view{display:flex;flex-direction:column;gap:14px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:#ABD3CC;color:#16282A;border-radius:8px;padding:10px 14px}
+.kpi small{display:block;font-size:12px}
+.kpi strong{font:500 26px/1.2 var(--sans)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;min-width:0;overflow:hidden}
+.card>header{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:9px 14px;background:var(--cab);border-bottom:1px solid var(--cabl)}
+.card>header h2{margin:0;font-size:14px;font-weight:600;border-left:3px solid var(--hl);padding-left:9px}
+.tbl{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{text-align:left;font-size:12px;font-weight:500;color:var(--muted);padding:8px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+th.num,td.num{text-align:right}
+.form{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 14px}
+.form input,.form select,td select{background:var(--surface);border:1px solid var(--line2);border-radius:6px;min-height:34px;padding:0 10px;max-width:100%}
+.form input{flex:1 1 220px;min-width:0}
+td select{min-height:30px;font-size:13px}
+.pill{display:inline-flex;font-size:12px;border-radius:999px;padding:1px 9px;border:1px solid var(--line2)}
+.pill.ok{background:var(--cab);border-color:var(--cabl);color:var(--ink)}
+.pill.pe{border-style:dashed;color:var(--muted)}
+.msg{font-size:12px;color:var(--muted);margin:0}
+.line{margin:0;padding:8px 12px;border-radius:6px;font-size:13px;border:1px solid var(--cabl);background:var(--cab);color:var(--ink)}
+.line.err{border-color:var(--bad);color:var(--bad);background:transparent}
+.aviso{padding:10px 14px;border-radius:8px;border:1px solid var(--warn);color:var(--ink);font-size:13px}
+.empty{color:var(--muted);text-align:center;padding:18px 14px}
+
+.wb{border:1px dashed var(--line2);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips span{font-size:12px;background:var(--surface2);border-radius:999px;padding:2px 10px;color:var(--ink2)}
+.sk{background:var(--surface2);border-radius:8px}
+.sg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.sg2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;left:0;top:0;bottom:0;width:272px;height:auto;transform:translateX(-105%);transition:transform .2s ease;padding-top:calc(14px + env(safe-area-inset-top,0px))}
+  .app.open .side{transform:none}
+  .app.open .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:55}
+  .menubtn{display:inline-flex}
+  .sg{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sg2{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){.side{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate" role="status">Verificando sesión…</div>
+
+<div class="app" id="app" hidden>
+  <aside class="side" id="side" aria-label="Módulos">
+    <div class="sbrand">
+      <svg viewBox="0 0 320 84" role="img" aria-label="Alaloa · Inteligencia vial"><g transform="translate(12 10) scale(0.64)"><path d="M16 86 C24 58 45 30 82 14" fill="none" stroke="#E57477" stroke-width="3.0" stroke-dasharray="12 6"/><path d="M64 86 C64 60 69 34 82 14" fill="none" stroke="#ABD3CC" stroke-width="3.0"/><path d="M34 58 Q48 45 62 58 Q48 71 34 58 Z" fill="#16282A" stroke="#ABD3CC" stroke-width="2.5"/><circle cx="48" cy="58" r="5" fill="none" stroke="#E57477" stroke-width="1.8"/><circle cx="48" cy="58" r="1.8" fill="#E57477"/><path d="M48 49 V52 M48 64 V67 M39 58 H42 M54 58 H57" stroke="#E57477" stroke-width="1.4"/></g><path d="M90 22 V62" stroke="#2E504E" stroke-width="1"/><text x="104" y="46" font-size="24" font-family="Avenir Next, Avenir, Helvetica Neue, sans-serif" font-weight="600" letter-spacing="7" fill="#FFFFFF">ALALOA</text><text x="105" y="62" font-size="8.5" font-family="Avenir Next, Avenir, Helvetica Neue, sans-serif" font-weight="500" letter-spacing="3.6" fill="#ABD3CC">INTELIGENCIA VIAL</text></svg>
+    </div>
+    <span class="slbl">Módulos</span>
+    <nav id="modNav" aria-label="Módulos de la plataforma"></nav>
+    <div id="intNav" hidden>
+      <span class="slbl">Interno</span>
+      <nav id="intLinks" aria-label="Módulos internos"></nav>
+    </div>
+    <div class="sfoot">
+      <a class="mod" href="mailto:aloha@alaloa.cl" aria-label="Contáctanos: aloha@alaloa.cl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg><span class="t">Contáctanos<small>aloha@alaloa.cl</small></span></a>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <div class="main">
+    <div class="top">
+      <div class="brand">
+        <button class="btn menubtn" id="sideBtn" type="button" aria-label="Mostrar u ocultar los módulos"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        <div><h1 id="modTitle"></h1><p id="modSub"></p></div>
+      </div>
+      <div class="user"><span id="who"></span><button class="btn sm" id="salir" type="button">Salir</button></div>
+    </div>
+    <div class="view" id="content"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+
+const MODULOS=[
+  {id:'insp',n:'Inspección',i:ic('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),s:['Panel de inicio','Imagen del recorrido','Carga de información'],wip:true},
+  {id:'inv',n:'Inventario',i:ic('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),s:['Elementos viales','Caminos interiores'],wip:true},
+  {id:'plan',n:'Planeación',i:ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),s:['Plan de mantenimiento','Escenarios y costos'],wip:true},
+  {id:'sup',n:'Supervisión',i:ic('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),s:['Obras del plan','Operación'],wip:true},
+  {id:'rep',n:'Reportes',i:ic('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>'),s:['Reporte consolidado','Exportar a Excel'],wip:true}
+];
+const INTERNOS=[
+  {id:'kpi',n:'KPIs Alaloa',i:ic('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),s:['Cobertura de rutas','Certeza de la IA'],wip:true},
+  {id:'admin',n:'Administración',i:ic('<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>')}
+];
+
+const estado={perfil:null,modulo:'insp',tab:'emp',datos:null,aviso:null};
+const esAdmin=()=>!!estado.perfil&&estado.perfil.role==='administrador';
+const permitidos=()=>MODULOS.concat(esAdmin()?INTERNOS:[]);
+
+/* ---------- Menú y cabecera ---------- */
+function botonModulo(m){
+  const on=m.id===estado.modulo;
+  return `<button class="mod" type="button" data-m="${m.id}"${on?' aria-current="page"':''}>${m.i}<span class="t">${esc(m.n)}</span>${m.wip?'<span class="tg">WIP</span>':''}</button>`;
+}
+function dibujarMenu(){
+  $('#modNav').innerHTML=MODULOS.map(botonModulo).join('');
+  $('#intNav').hidden=!esAdmin();
+  $('#intLinks').innerHTML=esAdmin()?INTERNOS.map(botonModulo).join(''):'';
+}
+function dibujarCabecera(){
+  const p=estado.perfil;
+  const rol=esAdmin()?ROLES.administrador:((p.empresas&&p.empresas.nombre)||'Sin empresa asignada');
+  $('#who').textContent=p.email+' · '+rol;
+}
+
+/* ---------- Contenido ---------- */
+function vistaWip(m){
+  return `<div class="wb"><b>En desarrollo (work in progress)</b><span class="msg">El módulo ${esc(m.n)} está en construcción. Aquí irán:</span><div class="chips">${m.s.map(s=>`<span>${esc(s)}</span>`).join('')}</div></div>
+  <div class="sg"><div class="sk" style="height:64px"></div><div class="sk" style="height:64px"></div><div class="sk" style="height:64px"></div><div class="sk" style="height:64px"></div></div>
+  <div class="sg2"><div class="sk" style="height:180px"></div><div class="sk" style="height:180px"></div></div>`;
+}
+
+function dibujarContenido(){
+  const m=permitidos().find(x=>x.id===estado.modulo);
+  $('#modTitle').textContent=m.n;
+  $('#modSub').textContent=m.id==='admin'?'Empresas, correos autorizados y usuarios':'Plataforma Ala Loa Labs';
+  let h='';
+  if(!esAdmin()&&!estado.perfil.empresa_id)h+='<div class="aviso">Tu cuenta aún no tiene una empresa asignada. Escríbenos a <a href="mailto:aloha@alaloa.cl">aloha@alaloa.cl</a>.</div>';
+  h+=m.id==='admin'?vistaAdmin():vistaWip(m);
+  $('#content').innerHTML=h;
+}
+
+function abrir(id){
+  if(!permitidos().some(m=>m.id===id))id='insp';
+  estado.modulo=id;estado.aviso=null;
+  history.replaceState(null,'','#'+id);
+  $('#app').classList.remove('open');
+  dibujarMenu();dibujarContenido();
+  if(id==='admin')recargarAdmin();
+}
+
+/* ---------- Módulo Administración ---------- */
+const registrados=()=>new Set(estado.datos.perfiles.map(p=>p.email));
+const pendientes=()=>{const r=registrados();return estado.datos.invitaciones.filter(i=>!r.has(i.email))};
+const nombreEmpresa=id=>{const e=estado.datos.empresas.find(x=>x.id===id);return e?e.nombre:'—'};
+const opcionesEmpresa=(sel,vacio)=>`<option value=""${!sel?' selected':''}>${esc(vacio)}</option>`+estado.datos.empresas.map(e=>`<option value="${esc(e.id)}"${e.id===sel?' selected':''}>${esc(e.nombre)}</option>`).join('');
+
+function vistaAdmin(){
+  const tabs=[['emp','Empresas'],['cor','Correos autorizados'],['usr','Usuarios']];
+  let h=`<div class="tabs" role="tablist">${tabs.map(([k,n])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${estado.tab===k}">${n}</button>`).join('')}</div>`;
+  if(estado.aviso)h+=`<p class="line${estado.aviso.e?' err':''}" role="status">${esc(estado.aviso.t)}</p>`;
+  if(!estado.datos)return h+(estado.aviso?'':'<p class="msg">Cargando…</p>');
+  return h+({emp:vistaEmpresas,cor:vistaCorreos,usr:vistaUsuarios})[estado.tab]();
+}
+
+function vistaEmpresas(){
+  const {empresas,perfiles}=estado.datos,pend=pendientes();
+  const filas=empresas.length?empresas.map(e=>`<tr><td>${esc(e.nombre)}</td><td class="num">${perfiles.filter(p=>p.empresa_id===e.id).length}</td><td class="num">${pend.filter(i=>i.empresa_id===e.id).length}</td></tr>`).join(''):'<tr><td colspan="3" class="empty">Aún no hay empresas. Crea la primera.</td></tr>';
+  return `<div class="kpis"><div class="kpi"><small>Empresas</small><strong>${empresas.length}</strong></div><div class="kpi"><small>Correos por activar</small><strong>${pend.length}</strong></div><div class="kpi"><small>Usuarios</small><strong>${perfiles.length}</strong></div></div>
+  <section class="card"><header><h2>Nueva empresa</h2></header>
+    <form class="form" id="f-empresa"><input name="nombre" required maxlength="80" placeholder="Nombre de la empresa" aria-label="Nombre de la empresa" autocomplete="off"><button class="btn pri" type="submit">Crear empresa</button></form></section>
+  <section class="card"><header><h2>Empresas</h2></header><div class="tbl"><table><thead><tr><th>Empresa</th><th class="num">Usuarios</th><th class="num">Correos pendientes</th></tr></thead><tbody>${filas}</tbody></table></div></section>`;
+}
+
+function vistaCorreos(){
+  const reg=registrados(),inv=estado.datos.invitaciones;
+  const filas=inv.length?inv.map(i=>{
+    const ok=reg.has(i.email);
+    const destino=i.role==='administrador'?ROLES.administrador:nombreEmpresa(i.empresa_id);
+    return `<tr><td>${esc(i.email)}</td><td>${esc(destino)}</td><td><span class="pill ${ok?'ok':'pe'}">${ok?'Registrado':'Pendiente'}</span></td><td class="num">${ok?'':`<button class="btn sm" type="button" data-quitar="${esc(i.email)}">Quitar</button>`}</td></tr>`;
+  }).join(''):'<tr><td colspan="4" class="empty">Aún no hay correos autorizados.</td></tr>';
+  return `<section class="card"><header><h2>Autorizar un correo</h2></header>
+    <form class="form" id="f-correo"><input name="email" type="email" required maxlength="120" placeholder="correo@empresa.cl" aria-label="Correo a autorizar" autocomplete="off"><select name="destino" aria-label="Empresa o rol">${opcionesEmpresa('','Administrador (sin empresa)')}</select><button class="btn pri" type="submit">Autorizar correo</button></form>
+    <p class="msg" style="padding:0 14px 12px">La persona se crea su cuenta desde «Crear cuenta» en la página, usando este mismo correo.</p></section>
+  <section class="card"><header><h2>Correos autorizados</h2></header><div class="tbl"><table><thead><tr><th>Correo</th><th>Empresa</th><th>Estado</th><th></th></tr></thead><tbody>${filas}</tbody></table></div></section>`;
+}
+
+function vistaUsuarios(){
+  const {perfiles}=estado.datos;
+  const filas=perfiles.length?perfiles.map(p=>{
+    const propio=p.id===estado.perfil.id;
+    const roles=Object.keys(ROLES).map(r=>`<option value="${r}"${r===p.role?' selected':''}>${esc(ROLES[r])}</option>`).join('');
+    return `<tr><td>${esc(p.email)}</td>
+      <td><select data-perfil="${esc(p.id)}" data-campo="empresa_id" aria-label="Empresa de ${esc(p.email)}">${opcionesEmpresa(p.empresa_id,'Sin empresa')}</select></td>
+      <td><select data-perfil="${esc(p.id)}" data-campo="role" aria-label="Rol de ${esc(p.email)}"${propio?' disabled title="No puedes cambiar tu propio rol"':''}>${roles}</select></td></tr>`;
+  }).join(''):'<tr><td colspan="3" class="empty">Aún no hay usuarios.</td></tr>';
+  return `<section class="card"><header><h2>Usuarios con cuenta</h2></header><div class="tbl"><table><thead><tr><th>Correo</th><th>Empresa</th><th>Rol</th></tr></thead><tbody>${filas}</tbody></table></div></section>`;
+}
+
+async function recargarAdmin(){
+  const [e,i,p]=await Promise.all([
+    sb.from('empresas').select('id,nombre').order('nombre'),
+    sb.from('invitaciones').select('email,empresa_id,role,created_at').order('created_at',{ascending:false}),
+    sb.from('profiles').select('id,email,role,empresa_id').order('email')
+  ]);
+  const fallo=e.error||i.error||p.error;
+  if(fallo)estado.aviso={t:'No se pudieron cargar los datos: '+fallo.message,e:true};
+  else estado.datos={empresas:e.data,invitaciones:i.data,perfiles:p.data};
+  if(estado.modulo==='admin')dibujarContenido();
+}
+
+const textoError=(error,duplicado)=>error.code==='23505'&&duplicado?duplicado:'No se pudo guardar: '+error.message;
+async function terminar(error,ok,duplicado){
+  estado.aviso=error?{t:textoError(error,duplicado),e:true}:{t:ok,e:false};
+  await recargarAdmin();
+}
+async function crearEmpresa(f){
+  const nombre=f.nombre.value.trim();
+  if(!nombre)return;
+  const {error}=await sb.from('empresas').insert({nombre});
+  await terminar(error,'Empresa creada.','Ya existe una empresa con ese nombre.');
+}
+async function autorizarCorreo(f){
+  const email=f.email.value.trim().toLowerCase(),destino=f.destino.value;
+  const {error}=await sb.from('invitaciones').insert({email,empresa_id:destino||null,role:destino?'empresa':'administrador'});
+  await terminar(error,'Correo autorizado.','Ese correo ya está autorizado.');
+}
+async function quitarCorreo(email){
+  const {error}=await sb.from('invitaciones').delete().eq('email',email);
+  await terminar(error,'Correo quitado.');
+}
+async function guardarPerfil(sel){
+  const campo=sel.dataset.campo,valor=campo==='empresa_id'?(sel.value||null):sel.value;
+  const {error}=await sb.from('profiles').update({[campo]:valor}).eq('id',sel.dataset.perfil);
+  await terminar(error,'Cambios guardados.');
+}
+
+/* ---------- Eventos ---------- */
+document.addEventListener('click',e=>{
+  const mod=e.target.closest('[data-m]');
+  if(mod){abrir(mod.dataset.m);return}
+  const t=e.target.closest('[data-tab],[data-quitar]');
+  if(!t)return;
+  if(t.dataset.tab){estado.tab=t.dataset.tab;estado.aviso=null;dibujarContenido();return}
+  quitarCorreo(t.dataset.quitar);
+});
+$('#content').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(e.target.id==='f-empresa')crearEmpresa(e.target);
+  else if(e.target.id==='f-correo')autorizarCorreo(e.target);
+});
+$('#content').addEventListener('change',e=>{
+  const s=e.target.closest('select[data-perfil]');
+  if(s)guardarPerfil(s);
+});
+$('#sideBtn').addEventListener('click',()=>$('#app').classList.toggle('open'));
+$('#scrim').addEventListener('click',()=>$('#app').classList.remove('open'));
+async function cerrarSesion(){await sb.auth.signOut();location.replace('index.html')}
+$('#salir').addEventListener('click',cerrarSesion);
+sb.auth.onAuthStateChange(evento=>{if(evento==='SIGNED_OUT')location.replace('index.html')});
+
+/* ---------- Arranque ---------- */
+function sinPerfil(email){
+  const g=$('#gate');
+  g.textContent='';
+  const p=document.createElement('p');
+  p.textContent='No encontramos un perfil para '+email+'. Escríbenos a aloha@alaloa.cl.';
+  const b=document.createElement('button');
+  b.className='btn';b.type='button';b.textContent='Salir';b.addEventListener('click',cerrarSesion);
+  g.append(p,b);
+}
+async function iniciar(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){location.replace('index.html');return}
+  const {data,error}=await sb.from('profiles').select('id,email,role,empresa_id,empresas(nombre)').eq('id',session.user.id).single();
+  if(error||!data){sinPerfil(session.user.email);return}
+  estado.perfil=data;
+  $('#gate').hidden=true;$('#app').hidden=false;
+  dibujarCabecera();
+  abrir(location.hash.slice(1)||(esAdmin()?'admin':'insp'));
+}
+iniciar();
+})();
+</script>
+</body>
+</html>

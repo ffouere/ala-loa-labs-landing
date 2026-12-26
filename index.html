@@ -19,6 +19,7 @@
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--fg);font-family:var(--fb);font-size:17px;line-height:1.65;overflow-x:hidden;cursor:none}
 img{max-width:100%}
+[hidden]{display:none!important}
 
 /* Cursor */
 .cdot{position:fixed;width:7px;height:7px;background:var(--verde);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);box-shadow:0 0 8px var(--verde);transition:width .15s,height .15s,background .15s,box-shadow .15s;opacity:0}
@@ -93,9 +94,9 @@ footer p{font-family:var(--fm);font-size:.66rem;letter-spacing:.07em;color:var(-
 .mclose{position:absolute;top:.9rem;right:1rem;background:none;border:none;color:var(--fg3);font-size:1.3rem;cursor:none;line-height:1;transition:color .2s;padding:.2rem .4rem}
 .mclose:hover{color:var(--fg)}
 .mhd{display:grid;gap:.5rem}.mhd h2{font-size:1.3rem;letter-spacing:.1em}
-.rrow{display:flex;gap:.5rem;flex-wrap:wrap}
-.rchip{font-family:var(--fm);font-size:.62rem;letter-spacing:.08em;padding:.25rem .65rem;border:1px solid rgba(171,211,204,.14);border-radius:1px;color:var(--fg3);background:transparent;cursor:none;transition:border-color .2s,color .2s,background .2s}
-.rchip.on{border-color:var(--verde);color:var(--verde);background:rgba(171,211,204,.07)}
+.mtabs{display:flex;gap:.5rem}
+.mtab{font-family:var(--fm);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;padding:.4rem .9rem;border:1px solid rgba(171,211,204,.14);border-radius:1px;color:var(--fg3);background:transparent;cursor:none;transition:border-color .2s,color .2s,background .2s}
+.mtab.on{border-color:var(--verde);color:var(--verde);background:rgba(171,211,204,.07)}
 .fg{display:grid;gap:.5rem}
 .fg label{font-family:var(--fm);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--fg3)}
 .fg input{background:rgba(255,255,255,.05);border:1px solid rgba(171,211,204,.14);border-radius:2px;padding:.72rem 1rem;color:var(--fg);font-family:var(--fm);font-size:.85rem;width:100%;outline:none;transition:border-color .2s,box-shadow .2s}
@@ -105,6 +106,7 @@ footer p{font-family:var(--fm);font-size:.66rem;letter-spacing:.07em;color:var(-
 .mfoot{font-family:var(--fm);font-size:.66rem;color:var(--fg3);text-align:center;letter-spacing:.05em;max-width:none}
 .mfoot a{color:var(--verde)}
 .merr{font-family:var(--fm);font-size:.7rem;color:var(--salmon);letter-spacing:.05em;display:none;max-width:none}
+.merr.ok{color:var(--verde)}
 
 /* Responsive */
 @media(max-width:680px){
@@ -191,7 +193,7 @@ footer p{font-family:var(--fm);font-size:.66rem;letter-spacing:.07em;color:var(-
   <span class="nlog">ALA LOA LABS</span>
   <div class="nlks">
     <a class="nlk" href="#contact">Contacto</a>
-    <button class="bnav" onclick="openM()">Acceder</button>
+    <button class="bnav" id="bnav" onclick="openM()">Acceder</button>
   </div>
 </nav>
 
@@ -262,25 +264,24 @@ footer p{font-family:var(--fm);font-size:.66rem;letter-spacing:.07em;color:var(-
   <div class="modal">
     <button class="mclose" onclick="closeM()" aria-label="Cerrar">×</button>
     <div class="mhd"><p class="ey">Plataforma Ala Loa Labs</p><h2 id="mtitle">Acceder</h2></div>
-    <div>
-      <p style="font-family:var(--fm);font-size:.63rem;letter-spacing:.12em;text-transform:uppercase;color:var(--fg3);margin-bottom:.6rem;max-width:none">Perfil de acceso</p>
-      <div class="rrow">
-        <button class="rchip on" onclick="pickR(this)">Inspector</button>
-        <button class="rchip" onclick="pickR(this)">Jefe de Mantención</button>
-        <button class="rchip" onclick="pickR(this)">Directivo</button>
-        <button class="rchip" onclick="pickR(this)">Administrador</button>
-      </div>
+    <div class="mtabs" role="tablist">
+      <button class="mtab on" data-mode="login" onclick="setMode('login')">Ingresar</button>
+      <button class="mtab" data-mode="signup" onclick="setMode('signup')">Crear cuenta</button>
     </div>
     <div style="display:grid;gap:1rem">
       <div class="fg"><label for="me">Correo electrónico</label><input type="email" id="me" placeholder="tu@empresa.cl" autocomplete="email" oninput="clearE()"></div>
-      <div class="fg"><label for="mp">Contraseña</label><input type="password" id="mp" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <div class="fg"><label for="mp">Contraseña</label><input type="password" id="mp" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')submitAuth()"></div>
+      <div class="fg" id="fg-mp2" hidden><label for="mp2">Repite la contraseña</label><input type="password" id="mp2" placeholder="••••••••" autocomplete="new-password" onkeydown="if(event.key==='Enter')submitAuth()"></div>
+      <p class="mfoot" id="mhint" hidden>Usa el correo que Ala Loa Labs autorizó para tu empresa. La contraseña debe tener al menos 8 caracteres.</p>
       <p class="merr" id="merr" role="alert"></p>
     </div>
-    <button class="blogin" id="blogin" onclick="doLogin()">Ingresar</button>
-    <p class="mfoot">¿Primera vez? <a href="#">Solicita tu acceso</a> · <a href="#">¿Olvidaste tu contraseña?</a></p>
+    <button class="blogin" id="blogin" onclick="submitAuth()">Ingresar</button>
+    <p class="mfoot">¿Sin acceso? Escríbenos a <a href="mailto:aloha@alaloa.cl">aloha@alaloa.cl</a></p>
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
 <script>
 // ── BG Particles ──────────────────────────────────────────────────────
 const bgCv=document.getElementById('bgCv'),bgCtx=bgCv.getContext('2d');
@@ -307,15 +308,58 @@ document.querySelectorAll('button,a,.fc,.sc,.tc,.rc').forEach(el=>{
 // ── Modal ─────────────────────────────────────────────────────────────
 function openM(){document.getElementById('moverlay').classList.add('open');setTimeout(()=>document.getElementById('me').focus(),300)}
 function closeM(){document.getElementById('moverlay').classList.remove('open')}
-function pickR(b){document.querySelectorAll('.rchip').forEach(c=>c.classList.remove('on'));b.classList.add('on')}
 function clearE(){const e=document.getElementById('merr');e.textContent='';e.style.display='none'}
-function doLogin(){
-  const em=document.getElementById('me').value.trim(),pw=document.getElementById('mp').value;
-  const err=document.getElementById('merr'),btn=document.getElementById('blogin');
-  if(!em||!pw){err.textContent='Ingresa tu correo y contraseña.';err.style.display='block';(!em?document.getElementById('me'):document.getElementById('mp')).focus();return}
-  btn.textContent='VERIFICANDO…';btn.disabled=true;
-  setTimeout(()=>{btn.textContent='INGRESAR';btn.disabled=false;err.textContent='Credenciales incorrectas. Solicita acceso si eres nuevo.';err.style.display='block'},1600);
+function showE(text,ok){const e=document.getElementById('merr');e.textContent=text;e.classList.toggle('ok',!!ok);e.style.display='block'}
+
+let authMode='login';
+function setMode(m){
+  authMode=m;
+  const signup=m==='signup';
+  document.querySelectorAll('.mtab').forEach(t=>t.classList.toggle('on',t.dataset.mode===m));
+  document.getElementById('mtitle').textContent=signup?'Crear cuenta':'Acceder';
+  document.getElementById('fg-mp2').hidden=!signup;
+  document.getElementById('mhint').hidden=!signup;
+  document.getElementById('mp').autocomplete=signup?'new-password':'current-password';
+  document.getElementById('blogin').textContent=signup?'Crear cuenta':'Ingresar';
+  clearE();
 }
+function authMessage(err,signup){
+  const m=((err&&err.message)||'').toLowerCase();
+  if(signup&&(m.includes('database error')||m.includes('no autorizado')))return 'Tu correo no está autorizado. Escríbenos a aloha@alaloa.cl.';
+  if(m.includes('invalid login'))return 'Correo o contraseña incorrectos.';
+  if(m.includes('email not confirmed'))return 'Confirma tu correo antes de ingresar.';
+  if(m.includes('rate limit'))return 'Demasiados intentos. Espera unos minutos e intenta de nuevo.';
+  return 'No pudimos completar la acción. Intenta de nuevo.';
+}
+async function submitAuth(){
+  const em=document.getElementById('me').value.trim().toLowerCase(),pw=document.getElementById('mp').value;
+  const btn=document.getElementById('blogin'),signup=authMode==='signup';
+  if(!em||!pw){showE('Ingresa tu correo y contraseña.');return}
+  if(signup){
+    if(pw.length<8){showE('La contraseña debe tener al menos 8 caracteres.');return}
+    if(pw!==document.getElementById('mp2').value){showE('Las contraseñas no coinciden.');return}
+  }
+  btn.textContent='VERIFICANDO…';btn.disabled=true;
+  try{
+    if(signup){
+      const {error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:new URL('plataforma.html',location.href).href}});
+      if(error)throw error;
+      showE('Te enviamos un correo para confirmar tu cuenta. Revísalo y luego ingresa.',true);
+    }else{
+      const {error}=await sb.auth.signInWithPassword({email:em,password:pw});
+      if(error)throw error;
+      location.href='plataforma.html';
+      return;
+    }
+  }catch(err){showE(authMessage(err,signup))}
+  btn.textContent=signup?'Crear cuenta':'Ingresar';btn.disabled=false;
+}
+(async function(){
+  try{
+    const {data}=await sb.auth.getSession();
+    if(data.session){const b=document.getElementById('bnav');b.textContent='Mi plataforma';b.onclick=()=>{location.href='plataforma.html'}}
+  }catch(e){}
+})();
 document.getElementById('moverlay').addEventListener('click',e=>{if(e.target===e.currentTarget)closeM()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
 
