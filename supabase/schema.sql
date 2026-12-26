@@ -56,6 +56,13 @@ create policy "empresa ve la suya"       on public.empresas for select using (id
 
 create policy "admin gestiona invitaciones" on public.invitaciones for all using (public.is_admin()) with check (public.is_admin());
 
+-- 3b. Permisos de la API de datos ------------------------------------------------
+-- Supabase ya no concede acceso por defecto: sin estos GRANT la API devuelve 0 filas.
+-- RLS sigue decidiendo qué filas ve cada usuario.
+revoke all on public.empresas, public.profiles, public.invitaciones from anon, authenticated;
+grant select, insert, update, delete on public.empresas, public.invitaciones to authenticated;
+grant select, update on public.profiles to authenticated;
+
 -- 4. Alta de usuarios: solo correos autorizados -------------------------------
 -- Al crearse una cuenta se busca el correo en invitaciones; si no está, el registro
 -- se rechaza. El rol y la empresa salen de la invitación, nunca del usuario.
